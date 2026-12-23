@@ -4,8 +4,6 @@ New in this version:
 
 • Season Results are grouped by meet or by event. Tap one to see its times. Personal records are marked PR.
 
-• Clearer progression charts, with every time above its point and every date below it.
-
 • Home shows only the meets still to come.
 
 • Quiet hours, pause and mute now work when your phone is locked. Set them under Notifications settings. Anything that arrives during quiet hours or a pause is waiting in the app.
