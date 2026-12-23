@@ -221,6 +221,99 @@
     if(days<7)return days+'d ago';
     return new Date(ts).toLocaleDateString(undefined,{month:'short',day:'numeric'});
   },
+  // "100 Free Women", "200 Individual Medley", "1 M Diving Men" -> the
+  // app's event id. Null for relays and anything the app doesn't track.
+  meetEventId(name){
+    const s=String(name||'').toLowerCase();
+    if(/relay/.test(s))return null;
+    if(/div/.test(s)){
+      const d=s.match(/\b(1|3|one|three)[\s-]*m(eter)?\b/);
+      return d?(d[1]==='1'||d[1]==='one'?'DV1':'DV3'):null;
+    }
+    if(/\b(1|one) mile\b/.test(s))return '1650FR';
+    const m=s.match(/\b(\d+)\s*(?:y|yds?|yards?)?\s*(free|back|breast|butterfly|fly|im\b|individual medley)/);
+    if(!m)return null;
+    const id=m[1]+{free:'FR',back:'BK',breast:'BR',butterfly:'FL',fly:'FL',im:'IM','individual medley':'IM'}[m[2]];
+    return ['50FR','100FR','200FR','500FR','1000FR','1650FR','50BK','100BK','200BK',
+      '50BR','100BR','200BR','50FL','100FL','200FL','200IM','400IM'].includes(id)?id:null;
+  },
+  // A results PDF says "Val Vinci" where the roster says "Valerie Vinci".
+  // The last name must match exactly and one first name must begin the
+  // other. Two athletes fitting equally well is no match: a missing time
+  // is easy to spot and add, a time on the wrong person is not.
+  matchAthlete(name,athletes){
+    const words=n=>String(n||'').toLowerCase().trim().split(/\s+/);
+    const w=words(name),full=w.join(' ');
+    const exact=athletes.find(a=>words(a.name).join(' ')===full);
+    if(exact)return exact;
+    if(w.length<2)return null;
+    const hits=athletes.filter(a=>{
+      const o=words(a.name);
+      return o.slice(1).join(' ')===w.slice(1).join(' ')
+        &&(o[0].startsWith(w[0])||w[0].startsWith(o[0]));
+    });
+    return hits.length===1?hits[0]:null;
+  },
+  // Reads a meet results PDF. `pages` is one list of {str,x,y} per page, y
+  // measured up from the bottom as pdf.js gives it. Pages must stay apart:
+  // every page reuses the same y values, so pooling them interleaves
+  // unrelated rows.
+  //
+  // Only the layout with a Name / Team / Time (or Pts) header row above
+  // each event is understood. The header's own positions say which column
+  // is which, which is what tells a final time from the splits beside it.
+  // Any other layout yields nothing rather than a guess.
+  parseMeetResults(pages,athletes,team){
+    const TIME=/^(\d{1,2}:\d{2}\.\d{2}|\d{1,3}\.\d{2})$/;
+    const results=[],unmatched=[];
+    const ours=String(team||'').toLowerCase();
+    let eventId=null,cols=null;
+    (pages||[]).forEach(items=>{
+      const rows=[];
+      (items||[]).map(i=>({str:String(i.str||'').trim(),x:i.x,y:i.y})).filter(i=>i.str)
+        .sort((a,b)=>b.y-a.y).forEach(i=>{
+          const last=rows[rows.length-1];
+          if(last&&last.y-i.y<=3)last.items.push(i);
+          else rows.push({y:i.y,items:[i]});
+        });
+      rows.forEach(({items:row})=>{
+        row.sort((a,b)=>a.x-b.x);
+        const ev=row.map(i=>i.str).join(' ').match(/^Event\s*#?\s*\d+\s*[-–:]?\s*(.+)$/i);
+        if(ev){eventId=this.meetEventId(ev[1]);cols=null;return;}
+        if(!eventId)return;
+        const head=re=>{const h=row.find(i=>re.test(i.str));return h?h.x:null;};
+        const nameX=head(/^name$/i),teamX=head(/^team$/i),timeX=head(/^(time|pts|points)$/i);
+        if(nameX!=null&&teamX!=null&&timeX!=null){
+          const scoreX=head(/^score$/i);
+          cols={nameX,teamX,scoreX:scoreX==null?Infinity:scoreX};
+          return;
+        }
+        if(!cols)return;
+        const teamCell=row.find(i=>Math.abs(i.x-cols.teamX)<=5);
+        if(!teamCell||teamCell.str.toLowerCase()!==ours)return;
+        const name=row.filter(i=>i.x>=cols.nameX&&i.x<teamCell.x&&!/^=?\s*\d*$/.test(i.str)).map(i=>i.str).join(' ');
+        const cells=row.filter(i=>i.x>teamCell.x&&i.x<cols.scoreX);
+        const final=cells[cells.length-1];
+        // DQ, scratch and no-show land here too: a real row, but no time.
+        if(!name||!final||!TIME.test(final.str))return;
+        const a=this.matchAthlete(name,athletes||[]);
+        if(a)results.push({athleteId:a.id,athleteName:a.name,eventId,time:final.str});
+        else if(!unmatched.includes(name))unmatched.push(name);
+      });
+    });
+    return {results,unmatched};
+  },
+  // Saving a results file replaces the meet's document. Relay splits aren't
+  // read from the PDF, so any already saved for the meet are carried over.
+  keepRelays(next,existing){
+    return next.some(r=>r.relay)?next:[...next,...(existing||[]).filter(r=>r.relay)];
+  },
+  // The next few meets still to come (a meet in progress counts), soonest
+  // first, whatever order the coach's list is in.
+  upcomingMeets(meets,todayISO,n){
+    return (meets||[]).filter(m=>(m.dateEnd||m.dateStart)>=todayISO)
+      .sort((a,b)=>a.dateStart<b.dateStart?-1:a.dateStart>b.dateStart?1:0).slice(0,n);
+  },
   authErrMsg(err){
     const m={'auth/invalid-email':"That email doesn't look right.",'auth/user-not-found':'No account found for that email.','auth/wrong-password':'Wrong password.','auth/invalid-credential':'Email or password is incorrect.','auth/invalid-login-credentials':'Email or password is incorrect.','auth/too-many-requests':'Too many attempts — try again in a bit.','auth/email-already-in-use':'An account already exists for that email — try signing in instead.','auth/weak-password':'Password needs to be at least 6 characters.',
       // Without these, a dropped connection fell through to the generic

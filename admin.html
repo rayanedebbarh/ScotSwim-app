@@ -114,6 +114,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-firestore-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
+<script src="./scotswim-core.js"></script>
+
 <div class="wrap">
   <div class="logo">SCOTSWIM</div>
 
@@ -249,25 +251,6 @@ if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-const EV_NAME_MAP = {
-  '50 Freestyle':'50FR','100 Freestyle':'100FR','200 Freestyle':'200FR',
-  '500 Freestyle':'500FR','1000 Freestyle':'1000FR','1650 Freestyle':'1650FR',
-  '50 Free':'50FR','100 Free':'100FR','200 Free':'200FR',
-  '500 Free':'500FR','1000 Free':'1000FR','1650 Free':'1650FR',
-  '1 Mile Free':'1650FR',
-  '50 Backstroke':'50BK','100 Backstroke':'100BK','200 Backstroke':'200BK',
-  '50 Back':'50BK','100 Back':'100BK','200 Back':'200BK',
-  '50 Breaststroke':'50BR','100 Breaststroke':'100BR','200 Breaststroke':'200BR',
-  '50 Breast':'50BR','100 Breast':'100BR','200 Breast':'200BR',
-  '50 Butterfly':'50FL','100 Butterfly':'100FL','200 Butterfly':'200FL',
-  '50 Fly':'50FL','100 Fly':'100FL','200 Fly':'200FL',
-  '200 Individual Medley':'200IM','400 Individual Medley':'400IM',
-  '200 IM':'200IM','400 IM':'400IM',
-  '1 Meter Diving':'DV1','3 Meter Diving':'DV3',
-  '1-Meter Diving':'DV1','3-Meter Diving':'DV3',
-  'One Meter Diving':'DV1','Three Meter Diving':'DV3',
-};
-
 const EV_NAMES = {
   '50FR':'50 Free','100FR':'100 Free','200FR':'200 Free','500FR':'500 Free',
   '1000FR':'1000 Free','1650FR':'1650 Free','50BK':'50 Back','100BK':'100 Back',
@@ -276,6 +259,7 @@ const EV_NAMES = {
   'DV1':'1M Diving','DV3':'3M Diving',
 };
 
+let coachId = '';  // this coach's roster name, so they aren't notified of their own import
 let roster = {};   // name→{id,name}
 let parsedResults = [];
 let parsedSkipped = [];
@@ -309,6 +293,7 @@ auth.onAuthStateChanged(async user => {
     try {
       const snap = await db.collection('users').doc(user.uid).get();
       const role = snap.exists ? snap.data().role : null;
+      coachId = snap.exists ? (snap.data().rosterId || '') : '';
       if (role === 'coach' || role === 'dcoach') {
         lbl.textContent = user.email + ' (' + role + ')';
         lbl.style.color = '';
@@ -505,22 +490,20 @@ async function processPdf(file) {
     const pdf = await pdfjsLib.getDocument({data: buf}).promise;
     setProgress(50);
 
-    const allItems = [];
+    const pages = [];
     for (let p = 1; p <= pdf.numPages; p++) {
       const page = await pdf.getPage(p);
       const tc = await page.getTextContent();
-      const vp = page.getViewport({scale:1});
-      tc.items.forEach(it => {
-        if (it.str) allItems.push({str: it.str, x: it.transform[4], y: vp.height - it.transform[5]});
-      });
+      pages.push(tc.items.filter(it => it.str).map(it => ({str: it.str, x: it.transform[4], y: it.transform[5]})));
       setProgress(50 + Math.round(40 * p / pdf.numPages));
     }
 
     setProgress(95);
-    parsePdf(allItems, file.name);
+    // Kept for the no-matches message, which lists the first page's lines.
+    window._lastPdfItems = pages[0] || [];
+    parsePdf(pages);
     setProgress(100);
-    // expose raw lines for debugging if 0 matches
-    window._lastPdfItems = allItems;
+    
   } catch(err) {
     document.getElementById('parse-msg').textContent = 'Could not read PDF: ' + err.message;
     setProgress(0);
@@ -528,87 +511,11 @@ async function processPdf(file) {
   }
 }
 
-function parsePdf(items, fileName) {
-  const TIME_RE = /^\d{1,3}:\d{2}\.\d{2}$|^\d{1,3}\.\d{2}$/;
-
-  // Group by Y bucket — ASCENDING (top of page first)
-  const lineMap = {};
-  items.forEach(it => {
-    if (!it.str) return;
-    const yKey = Math.round(it.y / 3) * 3;
-    (lineMap[yKey] = lineMap[yKey] || []).push(it);
-  });
-  const lines = Object.keys(lineMap).map(Number).sort((a,b) => a - b)
-    .map(yKey => {
-      const its = lineMap[yKey].slice().sort((a,b) => a.x - b.x);
-      return {y: yKey, strs: its.map(it => it.str.trim()).filter(s => s)};
-    });
-
-  const results = [];
-  const skipped = new Set();
-  let curEvId = null;
-
-  for (let li = 0; li < lines.length; li++) {
-    const {strs} = lines[li];
-    if (!strs.length) continue;
-    const lineText = strs.join(' ');
-
-    // Event header: "Event #3 - 1000 Free Women"
-    const evHdrMatch = lineText.match(/Event\s*#?\s*\d+\s*[-–]\s*(.+)/i);
-    if (evHdrMatch) {
-      let evName = evHdrMatch[1].trim().replace(/\s+(Women|Men)$/i, '').trim();
-      if (/relay/i.test(evName)) {
-        curEvId = null;
-      } else {
-        curEvId = null;
-        for (const [key, id] of Object.entries(EV_NAME_MAP)) {
-          if (evName.toLowerCase().includes(key.toLowerCase())) { curEvId = id; break; }
-        }
-      }
-      continue;
-    }
-
-    if (!curEvId) continue;
-
-    // Skip column header rows (Name / Team / Score / Time / Place)
-    if (strs.length <= 6 && strs.filter(s => /^(Name|Team|Score|Time|Place|Pts)$/i.test(s)).length >= 2) continue;
-
-    // Match athlete by name
-    let matchedAthlete = null;
-    for (let si = 0; si < strs.length; si++) {
-      const s = strs[si];
-      let a = roster[s.toLowerCase().trim()];
-      if (!a && si + 1 < strs.length) a = roster[(s + ' ' + strs[si + 1]).toLowerCase().trim()];
-      if (!a) {
-        const parts = s.trim().split(/\s+/);
-        if (parts.length >= 2) a = roster['_last_' + (parts[parts.length - 1] || '').toLowerCase()];
-      }
-      if (a) { matchedAthlete = a; break; }
-    }
-    if (!matchedAthlete) continue;
-
-    // Find LAST clean time/score on this line (overwrites splits, keeps final value)
-    let timeStr = '';
-    for (const t of strs) {
-      if (TIME_RE.test(t)) timeStr = t;
-    }
-
-    if (timeStr) {
-      results.push({
-        athleteId: matchedAthlete.id,
-        athleteName: matchedAthlete.name,
-        eventId: curEvId,
-        evName: EV_NAMES[curEvId] || curEvId,
-        time: timeStr,
-        date: selectedMeetDate,
-      });
-    } else {
-      skipped.add(matchedAthlete.name);
-    }
-  }
-
-  parsedResults = results;
-  parsedSkipped = [...skipped];
+function parsePdf(pages) {
+  const athletes = [...new Set(Object.values(roster))];
+  const {results, unmatched} = ScotSwimCore.parseMeetResults(pages, athletes, 'Alma');
+  parsedResults = results.map(r => ({...r, evName: EV_NAMES[r.eventId] || r.eventId, date: selectedMeetDate}));
+  parsedSkipped = unmatched;
   showPreview();
 }
 
@@ -671,11 +578,23 @@ async function doConfirm() {
   const meetLabel = (meetObj ? meetObj.n : selectedMeetId) + (selectedMeetDate ? ' · ' + selectedMeetDate : '');
 
   try {
-    await db.collection('meetResults').doc(selectedMeetId).set({
-      results: parsedResults.map(({athleteId, eventId, time, date, relay}) => ({athleteId, eventId, time, date, ...(relay ? {relay} : {})})),
+    const ref = db.collection('meetResults').doc(selectedMeetId);
+    const prev = await ref.get();
+    const rows = parsedResults.map(({athleteId, eventId, time, date, relay}) => ({athleteId, eventId, time, date, ...(relay ? {relay} : {})}));
+    await ref.set({
+      results: ScotSwimCore.keepRelays(rows, prev.exists ? prev.data().results : []),
       importedAt: Date.now(),
       meetLabel,
     });
+    // Tell the team, but only the first time: re-importing to fix a time
+    // isn't news. The times are saved either way, so a failure here is quiet.
+    if (!prev.exists) {
+      db.collection('notifications').add({
+        type: 'results', target: 'team', tab: 'progress', ref: selectedMeetId,
+        msg: 'Results from ' + (meetObj ? meetObj.n : 'the meet') + ' are in. See your times.',
+        author: coachId, authorName: coachId, createdAt: Date.now(),
+      }).catch(() => {});
+    }
 
     const athleteCount = new Set(parsedResults.map(r => r.athleteId)).size;
     document.getElementById('step-preview').hidden = true;

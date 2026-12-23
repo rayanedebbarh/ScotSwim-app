@@ -337,6 +337,9 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <div style="font-family:'Barlow Condensed';font-weight:800;font-size:17px;letter-spacing:1.5px">UPCOMING MEETS</div>
           <button onClick="{{ goMeets }}" style="border:none;background:none;color:#1B7A78;font-size:12.5px;font-weight:700;cursor:pointer">View all ›</button>
         </div>
+        <sc-if value="{{ upcomingEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:12.5px;color:rgba(42,18,24,.5);margin-top:12px;line-height:1.45">No more meets on the schedule.</div>
+        </sc-if>
         <sc-for list="{{ upcoming }}" as="m" hint-placeholder-count="3">
           <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(42,18,24,.07)">
             <div style="min-width:44px;text-align:center">
@@ -549,7 +552,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <div style="font-size:12.5px;color:rgba(42,18,24,.6);white-space:pre-line">{{ nBreakdown }}</div>
         </div>
         <div style="background:#fff;border:1px solid rgba(42,18,24,.07);border-radius:8px;padding:15px 16px">
-          <div style="font-size:10.5px;font-weight:700;letter-spacing:2px;color:rgba(42,18,24,.55)">DAYS TO OPENER</div>
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:2px;color:rgba(42,18,24,.55)">{{ daysToLabel }}</div>
           <div style="font-family:'Barlow Condensed';font-weight:800;font-size:34px;color:#6B1F33;margin-top:6px">{{ cdDays }}</div>
           <div style="font-size:12.5px;color:rgba(42,18,24,.6)">{{ nextShortName }}</div>
         </div>
@@ -572,6 +575,9 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <div style="font-family:'Barlow Condensed';font-weight:800;font-size:17px;letter-spacing:1.5px">UPCOMING MEETS</div>
           <button onClick="{{ goMeets }}" style="border:none;background:none;color:#1B7A78;font-size:12.5px;font-weight:700;cursor:pointer">View all ›</button>
         </div>
+        <sc-if value="{{ upcomingEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:12.5px;color:rgba(42,18,24,.5);margin-top:12px;line-height:1.45">No more meets on the schedule.</div>
+        </sc-if>
         <sc-for list="{{ upcoming }}" as="m" hint-placeholder-count="3">
           <div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(42,18,24,.07)">
             <div style="min-width:44px;text-align:center">
@@ -816,7 +822,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
           </div>
           <div style="width:1px;align-self:stretch;background:rgba(245,233,220,.15)"></div>
           <div style="flex:1;min-width:0">
-            <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#7fd0cd">SEASON OPENER</div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#7fd0cd">{{ nextMeetLabel }}</div>
             <div style="font-family:'Barlow Condensed';font-weight:700;font-size:23px;line-height:1.2;margin-top:2px">{{ nextMeet.n }}</div>
             <div style="font-size:13.5px;color:rgba(245,233,220,.7);margin-top:2px">{{ nextMeet.d }} · {{ nextMeet.loc }}</div>
           </div>
@@ -4194,16 +4200,15 @@ class Component extends DCLogic {
       this.loadPdfLib().then(async lib=>{
         try{
           const pdf=await lib.getDocument({data:new Uint8Array(reader.result)}).promise;
-          const allItems=[];
+          const pages=[];
           for(let i=1;i<=pdf.numPages;i++){
             this.setState({pdfImportProgress:Math.round(5+85*(i/pdf.numPages))});
             const page=await pdf.getPage(i);
             const tc=await page.getTextContent();
-            // Collect items with their x,y positions for line reconstruction
-            tc.items.forEach(it=>{if(it.str)allItems.push({str:it.str.trim(),x:Math.round(it.transform[4]),y:Math.round(it.transform[5])});});
+            pages.push(tc.items.map(it=>({str:(it.str||'').trim(),x:it.transform[4],y:it.transform[5]})).filter(it=>it.str));
           }
           this.setState({pdfImportProgress:95});
-          this._parseMeetTextItems(allItems,file.name);
+          this._parseMeetPages(pages,file.name);
         }catch(err){
           this.setState({pdfImport:null});
           this.toastMsg("Couldn't parse that PDF");
@@ -4212,40 +4217,7 @@ class Component extends DCLogic {
     };
     reader.readAsArrayBuffer(file);
   }
-  _parseMeetTextItems(items,fileName){
-    // SwimCloud event name → app event ID
-    const EV_NAME_MAP={
-      '50 Freestyle':'50FR','100 Freestyle':'100FR','200 Freestyle':'200FR',
-      '500 Freestyle':'500FR','1000 Freestyle':'1000FR','1650 Freestyle':'1650FR',
-      '50 Free':'50FR','100 Free':'100FR','200 Free':'200FR',
-      '500 Free':'500FR','1000 Free':'1000FR','1650 Free':'1650FR',
-      '1 Mile Free':'1650FR',
-      '50 Backstroke':'50BK','100 Backstroke':'100BK','200 Backstroke':'200BK',
-      '50 Back':'50BK','100 Back':'100BK','200 Back':'200BK',
-      '50 Breaststroke':'50BR','100 Breaststroke':'100BR','200 Breaststroke':'200BR',
-      '50 Breast':'50BR','100 Breast':'100BR','200 Breast':'200BR',
-      '50 Butterfly':'50FL','100 Butterfly':'100FL','200 Butterfly':'200FL',
-      '50 Fly':'50FL','100 Fly':'100FL','200 Fly':'200FL',
-      '200 Individual Medley':'200IM','400 Individual Medley':'400IM',
-      '200 IM':'200IM','400 IM':'400IM',
-      '1 Meter Diving':'DV1','3 Meter Diving':'DV3',
-      '1-Meter Diving':'DV1','3-Meter Diving':'DV3',
-      'One Meter Diving':'DV1','Three Meter Diving':'DV3',
-    };
-    // Build roster lookup by normalized name
-    const roster={};
-    (this.all||[]).forEach(s=>{
-      roster[s.name.toLowerCase().trim()]=s;
-      // "Last, First" variant
-      const parts=s.name.trim().split(/\s+/);
-      if(parts.length>=2){
-        const rev=(parts[parts.length-1]+', '+parts.slice(0,-1).join(' ')).toLowerCase();
-        roster[rev]=s;
-        // Last name only for partial matching
-        if(!roster['_last_'+parts[parts.length-1].toLowerCase()])
-          roster['_last_'+parts[parts.length-1].toLowerCase()]=s;
-      }
-    });
+  _parseMeetPages(pages,fileName){
     // Try to extract a meet date from filename (e.g. "17Oct26" or "2026-10-17")
     let meetDate='';
     const MONTHS={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
@@ -4266,86 +4238,14 @@ class Component extends DCLogic {
       const fm2=fn.match(/(\d{4})-(\d{2})-(\d{2})/);
       if(!meetDate&&fm2)meetDate=fm2[2]+'/'+fm2[3]+'/'+fm2[1];
     }
-    // Group items by y coordinate (same y = same line); sort each line left→right
-    const lineMap={};
-    items.forEach(it=>{
-      if(!it.str)return;
-      const yKey=Math.round(it.y/3)*3;
-      (lineMap[yKey]=lineMap[yKey]||[]).push(it);
-    });
-    const lines=Object.keys(lineMap).map(Number).sort((a,b)=>b-a)
-      .map(yKey=>{
-        const its=lineMap[yKey].slice().sort((a,b)=>a.x-b.x);
-        return {y:yKey,strs:its.map(it=>it.str.trim()).filter(s=>s)};
-      });
-    const results=[];
-    const skipped=new Set();
-    let curEvId=null;
-    let meetLabel='';
-    const earlyStrs=items.slice(0,40).map(it=>it.str||'').filter(s=>s.length>4&&!/^\d+$/.test(s));
-    if(earlyStrs.length)meetLabel=earlyStrs.slice(0,2).join(' ').substring(0,60);
+    let meetLabel=(pages[0]||[]).map(it=>it.str).filter(t=>t.length>4&&!/^\d+$/.test(t)).slice(0,2).join(' ').substring(0,60);
     if(meetDate)meetLabel=meetLabel?(meetLabel+' · '+meetDate):meetDate;
-    const TIME_RE=/^\d{1,2}:\d{2}\.\d{2}$|^\d{1,3}\.\d{2}$/;
-    for(let li=0;li<lines.length;li++){
-      const {strs}=lines[li];
-      if(!strs.length)continue;
-      const lineText=strs.join(' ');
-      // ── Event header detection ───────────────────────────────────────
-      let foundEvHeader=false;
-      for(let si=0;si<strs.length;si++){
-        const s=strs[si];
-        const evHdr=s.match(/^Event\s+(\d+)\s*(?:[-–]\s*(.+))?$/i);
-        if(evHdr){
-          foundEvHeader=true;
-          let evName=(evHdr[2]||'').trim();
-          if(!evName){
-            evName=strs.slice(si+1).join(' ').trim();
-            if(!evName&&li+1<lines.length)evName=lines[li+1].strs.join(' ').trim();
-          }
-          curEvId=null;
-          for(const [key,id] of Object.entries(EV_NAME_MAP)){
-            if(evName.toLowerCase().includes(key.toLowerCase())){curEvId=id;break;}
-          }
-          break;
-        }
-        for(const [key,id] of Object.entries(EV_NAME_MAP)){
-          if(s===key||(si===0&&lineText===key)){foundEvHeader=true;curEvId=id;break;}
-        }
-        if(foundEvHeader)break;
-      }
-      if(foundEvHeader)continue;
-      if(!curEvId)continue;
-      // ── Swimmer row: look for any roster athlete in this line ────────
-      let matchedAthlete=null,matchedName='';
-      for(let si=0;si<strs.length;si++){
-        const s=strs[si];
-        let a=roster[s.toLowerCase().trim()];
-        if(!a&&si+1<strs.length){
-          const combo=(s+' '+strs[si+1]).toLowerCase().trim();
-          a=roster[combo];
-        }
-        if(!a){
-          const parts=s.trim().split(/\s+/);
-          if(parts.length>=2)a=roster['_last_'+(parts[parts.length-1]||'').toLowerCase()];
-        }
-        if(a){matchedAthlete=a;matchedName=s;break;}
-      }
-      if(!matchedAthlete)continue;
-      // Find a time on this line or the next 2 lines
-      let timeStr='';
-      const allCandidates=[...strs];
-      for(let nl=li+1;nl<=li+2&&nl<lines.length;nl++)allCandidates.push(...lines[nl].strs);
-      for(const t of allCandidates){if(TIME_RE.test(t)){timeStr=t;break;}}
-      if(timeStr){
-        results.push({athleteId:matchedAthlete.id,athleteName:matchedAthlete.name,eventId:curEvId,evName:this.evMap[curEvId].n,time:timeStr,date:meetDate});
-      } else {
-        skipped.add(matchedName);
-      }
-    }
+    const parsed=ScotSwimCore.parseMeetResults(pages,this.all||[],'Alma');
+    const results=parsed.results.map(r=>({...r,evName:this.evMap[r.eventId].n,date:meetDate}));
     this.setState({
       pdfImport:'preview',
       pdfImportResults:results,
-      pdfImportSkipped:[...skipped],
+      pdfImportSkipped:parsed.unmatched,
       pdfImportMeetLabel:meetLabel||'Meet Results',
       pdfImportProgress:100,
     });
@@ -4359,11 +4259,18 @@ class Component extends DCLogic {
     const acnt=new Set(results.map(r=>r.athleteId)).size;
     // Write to meetResults/{meetId} — the real-time listener propagates to all
     // open apps automatically; no per-athlete myEvents writes needed.
-    this.db.collection('meetResults').doc(meetId).set({
-      results:results.map(({athleteId,eventId,time,date})=>({athleteId,eventId,time,date})),
+    const ref=this.db.collection('meetResults').doc(meetId);
+    const meet=(this.state.meetsSchedule||this.sched||[]).find(m=>m.id===meetId);
+    ref.get().then(prev=>ref.set({
+      results:ScotSwimCore.keepRelays(
+        results.map(({athleteId,eventId,time,date})=>({athleteId,eventId,time,date})),
+        prev.exists?prev.data().results:[]),
       importedAt:Date.now(),
       meetLabel:this.state.pdfImportMeetLabel||meetId,
-    }).then(()=>{
+    }).then(()=>prev.exists)).then(corrected=>{
+      // Only the first import is news; re-importing to fix a time isn't.
+      if(!corrected)this.pushNotification({type:'results',target:'team',tab:'progress',ref:meetId,
+        msg:'Results from '+((meet&&meet.n)||'the meet')+' are in. See your times.'});
       this.setState({pdfImport:'done'});
       setTimeout(()=>{
         this.setState({pdfImport:null,pdfImportResults:[],pdfImportSkipped:[],pdfImportMeetLabel:'',meetResultsSheet:null});
@@ -5714,6 +5621,12 @@ class Component extends DCLogic {
       this.scrollToFocus('coach-goals');
       return;
     }
+    if(type==='results'){
+      // An athlete's own times are on Progression; coaches have no such
+      // tab and see everyone's from Team.
+      this.setState({...base,tab:this.isCoachRole()?'team':'progress',progressSeg:'times'});
+      return;
+    }
     if(type==='schedule'){
       this.setState({...base,tab:'meets',focusKey:''});
       this.scrollToFocus('schedule');
@@ -6538,8 +6451,11 @@ class Component extends DCLogic {
     // reordering meets can never desync the countdown from reality.
     const meetsList=st.meetsSchedule||this.sched;
     const meetsSorted=[...meetsList].sort((a,b)=>a.dateStart<b.dateStart?-1:a.dateStart>b.dateStart?1:0);
-    const todayISO=new Date().toISOString().slice(0,10);
+    // The phone's own date: toISOString is UTC, already tomorrow by evening
+    // in Michigan.
+    const todayISO=this.ymd(new Date());
     const nextMeetRaw=meetsSorted.find(m=>(m.dateEnd||m.dateStart)>=todayISO)||meetsSorted[meetsSorted.length-1]||null;
+    const nextIsOpener=!!nextMeetRaw&&nextMeetRaw===meetsSorted[0];
     const cdDays=nextMeetRaw?Math.max(0,Math.ceil((new Date(nextMeetRaw.dateStart+'T13:00:00')-Date.now())/86400000)):0;
     const nextMeet=nextMeetRaw?{id:nextMeetRaw.id,n:nextMeetRaw.n,loc:nextMeetRaw.loc,d:this.meetDateParts(nextMeetRaw.dateStart,nextMeetRaw.dateEnd).d}:{id:null,n:'TBA',loc:'',d:''};
     const M='#6B1F33',C='#F5E9DC',T='#1B7A78',I='#2A1218';
@@ -6572,17 +6488,9 @@ class Component extends DCLogic {
           this.setState({authBusy:false,authErr:this.authErrMsg(err)});
         });
     };
-    // Firebase's own "forgot password" flow emails a reset link straight
-    // from Firebase — but modern Firebase projects have email-enumeration
-    // protection on by default, which makes sendPasswordResetEmail resolve
-    // successfully (no auth/user-not-found error) no matter what email is
-    // typed, specifically so callers can't use it to probe which emails
-    // have accounts. That's the right call for a public sign-up product,
-    // but it means we can no longer tell a real account from a typo here —
-    // so we check existence ourselves first, directly against the `users`
-    // collection (every account's email has lived there since signup, so
-    // there's no separate index to keep in sync or backfill), and only
-    // call Firebase's reset email for an email a real account has.
+    // Whether the email has an account is deliberately not said: checking
+    // meant leaving every account's email readable by anyone, signed in or
+    // not. Firebase only sends a link if the account is real.
     const doForgotPassword=()=>{
       // Guard against ghost-clicks that fire after login has already succeeded
       // and the screen has transitioned away from login. A ghost-click landing
@@ -6593,15 +6501,9 @@ class Component extends DCLogic {
       const email=st.uname.trim().toLowerCase();
       if(!email){this.setState({authErr:'Enter your email above first, then tap "Forgot password?" again.'});return;}
       this.setState({authBusy:true,authErr:'',authMsg:''});
-      this.db.collection('users').where('email','==',email).limit(1).get().then(snap=>{
-        if(snap.empty){
-          this.setState({authBusy:false,authErr:'No account found for that email.'});
-          return;
-        }
-        return this.auth.sendPasswordResetEmail(email).then(()=>{
-          this.setState({authBusy:false,authMsg:'Check your email for a link to reset your password.'});
-        });
-      }).catch(err=>{
+      const sent=()=>this.setState({authBusy:false,authMsg:'If that email has an account, a reset link is on its way. Check your spam folder too.'});
+      this.auth.sendPasswordResetEmail(email).then(sent).catch(err=>{
+        if(err&&err.code==='auth/user-not-found'){sent();return;}
         this.setState({authBusy:false,authErr:this.authErrMsg(err)});
       });
     };
@@ -6614,9 +6516,14 @@ class Component extends DCLogic {
       if(st.signupPass.length<6){this.setState({authErr:'Password needs to be at least 6 characters.'});return;}
       if(st.signupPass!==st.signupPass2){this.setState({authErr:"Passwords don't match."});return;}
       this.setState({authBusy:true,authErr:''});
-      this.auth.createUserWithEmailAndPassword(info.email,st.signupPass).then(cred=>
-        this.db.collection('users').doc(cred.user.uid).set({email:info.email,role:info.role,rosterId:info.rosterId,createdAt:Date.now()})
-          .then(()=>this.db.collection('invites').doc(info.token).update({used:true}))
+      this.auth.createUserWithEmailAndPassword(info.email,st.signupPass).then(cred=>{
+        // One batch: the rules only accept a profile that spends its invite
+        // at the same moment, and take the role from the invite.
+        const batch=this.db.batch();
+        batch.set(this.db.collection('users').doc(cred.user.uid),
+          {email:info.email,role:info.role,rosterId:info.rosterId,createdAt:Date.now(),inviteToken:info.token});
+        batch.update(this.db.collection('invites').doc(info.token),{used:true});
+        return batch.commit()
           .then(()=>{
             const divingDefaultW=info.role==='dcoach'&&!this.men.some(s=>s.diver);
             const goalSeg=divingDefaultW?'W':'M',teamSeg=divingDefaultW?'W':'M',attSeg=divingDefaultW?'W':'M';
@@ -6624,13 +6531,14 @@ class Component extends DCLogic {
             this.setState({authBusy:false,authUser:cred.user,screen:'app',role:info.role,userId:info.rosterId,tab:'home',sel:null,menuOpen:false,goalSeg,teamSeg,attSeg,inviteToken:null,inviteInfo:undefined,signupPass:'',signupPass2:''});
             if(info.role==='athlete'){this.startMyEventsSync(info.rosterId);this.startTrainingLogSync(info.rosterId);this.startGoalWorkoutsSync(info.rosterId);}
             this.startTeamContentSync();this.startNotificationsSync();this.startLineupsSync();this.setupPush();
+            this.startMeetResultsSync();
             // this.state.userId hasn't caught up to the setState above yet
             // (it's still async), so the roster id is passed explicitly
             // rather than read off state.
             if(info.role==='athlete')this.pushAthleteNotification({type:'rosterJoin',tab:'team',ref:info.rosterId,
               author:info.rosterId,msg:info.rosterId+' joined the team'});
-          })
-      ).catch(err=>{if(this.fbReady&&this.auth.currentUser)this.auth.signOut().catch(()=>{});this.setState({authBusy:false,authErr:this.authErrMsg(err)});});
+          });
+      }).catch(err=>{if(this.fbReady&&this.auth.currentUser)this.auth.signOut().catch(()=>{});this.setState({authBusy:false,authErr:this.authErrMsg(err)});});
     };
     // Coach-only invite panel — one person picked from the roster (plus
     // the two coach slots), an email for them, Generate makes the link.
@@ -7972,6 +7880,7 @@ class Component extends DCLogic {
       navItems,
       heroName:user.name.split(' ')[0],
       heroIsDiver:user.diver,heroIsMen:!user.diver&&user.gender==='M',heroIsWomen:!user.diver&&user.gender==='W',
+      nextMeetLabel:nextIsOpener?'SEASON OPENER':'NEXT MEET',daysToLabel:nextIsOpener?'DAYS TO OPENER':'DAYS TO NEXT MEET',
       nextMeet,cdDays:String(cdDays),nextShortName:nextMeet.n,
       pbCount:(()=>{if(!user.hasLogged||!SEASON_STARTED)return '0';const ssd=new Date(this.SEASON_FIRST_MONDAY+'T00:00:00');let c=0;(user.primary||[]).forEach(evId=>{const h=user.hist[evId]||[];const dates=(user.dateLogByEv||{})[evId]||[];const dive=this.evMap[evId].dive;let best=dive?-Infinity:Infinity;h.forEach((t,i)=>{const isNew=dive?t>best:t<best;if(!isNew)return;best=t;const d=dates[i];if(d&&d>=ssd)c++;});});return String(c);})(),
       selfList,selfCount,selfEmpty:selfList.length===0,addOpts,addSel,addEvtVal:'',
@@ -7990,7 +7899,8 @@ class Component extends DCLogic {
       // The dashboard rows swap their HOME/AWAY chip for a Lineup button
       // once a coach has posted one, so there is never a button that
       // opens an empty sheet.
-      upcoming:schedT.slice(0,3).map(m=>{
+      upcomingEmpty:ScotSwimCore.upcomingMeets(schedT,todayISO,1).length===0,
+      upcoming:ScotSwimCore.upcomingMeets(schedT,todayISO,3).map(m=>{
         const has=this.hasLineupFor(m.id);
         return {...m,hasLineup:has,noLineup:!has,
           openLineup:()=>this.setState({lineupMeet:m.id})};

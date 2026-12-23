@@ -6,6 +6,28 @@ service cloud.firestore {
     function signedIn() {
       return request.auth != null;
     }
+    // On the team: has an account created from a coach's invite. Being
+    // signed in is not enough — anyone can create a bare login with the
+    // app's public web config, so signedIn() alone lets strangers in.
+    function isMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    // A new profile must spend an unused invite addressed to this login,
+    // and take exactly the role and roster spot the coach put on it. The
+    // invite has to be marked used in the same batch, so it works once.
+    function spendsInvite() {
+      let path = /databases/$(database)/documents/invites/$(request.resource.data.inviteToken);
+      let invite = get(path).data;
+      return invite.used == false
+        && getAfter(path).data.used == true
+        && invite.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.email == invite.email
+        && request.resource.data.role == invite.role
+        && request.resource.data.rosterId == invite.rosterId
+        && request.resource.data.keys().hasOnly(
+             ['email', 'role', 'rosterId', 'createdAt', 'inviteToken']);
+    }
     function profile() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
@@ -37,14 +59,16 @@ service cloud.firestore {
 
     // ---- accounts ------------------------------------------------
     match /users/{uid} {
-      allow get: if signedIn();
-      // Deliberately open, and deliberately capped at one document: the
-      // "Forgot password?" check runs before anyone is signed in, and
-      // needs to tell a real address from a typo. It does mean someone
-      // who already knows an email can confirm it has an account.
-      allow list: if request.query.limit <= 1;
-      allow create: if signedIn() && request.auth.uid == uid;
-      allow update: if signedIn() && request.auth.uid == uid;
+      // Your own account only: these hold emails and push tokens, and the
+      // app never needs anyone else's (names come from the roster).
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if signedIn() && request.auth.uid == uid && spendsInvite();
+      // role and rosterId decide what an account may do, so they can never
+      // be changed from the app — only the two fields it keeps up to date.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['pushTokens', 'notifSeenAt']);
       // Lets "Delete my account" clear the profile as well as the login.
       // Without it the login is still destroyed, but the profile is left
       // orphaned behind.
@@ -58,7 +82,13 @@ service cloud.firestore {
       allow get: if true;
       allow list: if false;
       allow create: if isCoach();
-      allow update: if signedIn();
+      // Only the person it was sent to can spend it, once, and nothing
+      // else about it can change.
+      allow update: if signedIn()
+        && resource.data.used == false
+        && request.resource.data.used == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+        && resource.data.email.lower() == request.auth.token.email.lower();
       allow delete: if false;
     }
 
@@ -68,7 +98,7 @@ service cloud.firestore {
     // create, update rather than write: write would include delete, which
     // would quietly undo the "allow delete: if false" below it.
     match /myEvents/{rosterId} {
-      allow get: if signedIn();
+      allow get: if isMember();
       allow list: if false;
       allow create, update: if isSelf(rosterId);
       allow delete: if false;
@@ -77,7 +107,7 @@ service cloud.firestore {
     // Logged training entries, and the athlete's own lift ticks, which
     // share this document — see the lift log in the Attendance tab.
     match /trainingLog/{rosterId} {
-      allow get: if signedIn();
+      allow get: if isMember();
       allow list: if false;
       allow create, update: if isSelf(rosterId);
       allow delete: if false;
@@ -86,7 +116,7 @@ service cloud.firestore {
     // Coach-prescribed workouts: written by the coaches, read by the
     // athlete they belong to.
     match /goalWorkouts/{rosterId} {
-      allow get: if signedIn();
+      allow get: if isMember();
       allow list: if false;
       allow create, update: if isCoach();
       allow delete: if false;
@@ -98,7 +128,7 @@ service cloud.firestore {
     // workoutSheets and attendance all need, since each is queried as a
     // collection rather than fetched one document at a time.
     match /announcements/{annId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow create, delete: if isCoach();
     }
 
@@ -106,39 +136,39 @@ service cloud.firestore {
     // what to wear) — separate from meetLineups, which is the heat sheet
     // itself. Same read/write shape as announcements.
     match /meetUpdates/{updateId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow create, delete: if isCoach();
     }
 
     // Weekly practice schedule, one document per week.
     match /training/{weekId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow write: if isCoach();
     }
 
     // Season meet schedule (a single "meets" document).
     match /schedule/{docId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow write: if isCoach();
     }
 
     // Dated workout sheets.
     match /workoutSheets/{sheetId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow create, delete: if isCoach();
     }
 
     // Practice attendance, one document per day. Athletes read it for
     // their own streak, so this must not be coach-only.
     match /attendance/{dayId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow write: if isCoach();
     }
 
     // Who is on the team: the coaches' additions and removals on top of
     // the built-in roster.
     match /roster/{docId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow write: if isCoach();
     }
 
@@ -161,7 +191,7 @@ service cloud.firestore {
     // changes with the calendar and would make the rules a second, and
     // eventually disagreeing, copy of the schedule.
     match /meetLineups/{pageId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow create, update, delete: if isCoach();
     }
 
@@ -175,7 +205,7 @@ service cloud.firestore {
     // role. The Cloud Function that turns these into push notifications
     // runs with admin rights and bypasses these rules.
     match /notifications/{notificationId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow create: if isCoach() || isAthleteNotification();
       allow delete: if isCoach();
       // When a coach deletes an announcement or lineup, its notifications
@@ -191,7 +221,7 @@ service cloud.firestore {
     // Meet results: one document per meet, written by coaches, read by
     // everyone on the team so athletes can see their progression.
     match /meetResults/{meetId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow create, update, delete: if isCoach();
     }
 

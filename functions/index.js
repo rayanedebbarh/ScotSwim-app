@@ -24,6 +24,7 @@ const TITLES = {
   schedule: 'Meet schedule updated',
   goal: 'New goal for you',
   lineup: 'Meet lineup posted',
+  results: 'Meet results are in',
 };
 
 exports.sendTeamNotification = onDocumentCreated(
