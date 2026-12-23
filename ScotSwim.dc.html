@@ -3241,7 +3241,7 @@ class Component extends DCLogic {
   ptsOf(...a){return ScotSwimCore.ptsOf(...a);}
   // Real SwimCloud team season-points totals, 2016-17 through 2025-26.
   teamProgressionOf(...a){return ScotSwimCore.teamProgressionOf(...a);}
-  fmtEv(ev,t){return this.evMap[ev]&&this.evMap[ev].dive?t.toFixed(1)+' pts':this.fmt(t)}
+  fmtEv(ev,t){return this.evMap[ev]&&this.evMap[ev].dive?t.toFixed(2)+' pts':this.fmt(t)}
   isLiftSession(...a){return ScotSwimCore.isLiftSession(...a);}
   fmtAnnDate(...a){return ScotSwimCore.fmtAnnDate(...a);}
   // Derives the meet-list display strings (month chip, day chip, full
@@ -4533,8 +4533,12 @@ class Component extends DCLogic {
     }
     // Applied last so an athlete's own reported events/times take over
     // from the synthetic default, same as Rayane's real bests above.
+    // Meet results count too: most athletes have never logged a time
+    // themselves, and a roster change must not blank their charts.
     const mine=(this.state&&this.state.myEvents)||{};
-    Object.keys(mine).forEach(id=>this.applyMyEvents(id,mine[id]));
+    const ids=new Set(Object.keys(mine));
+    Object.values(this._meetResultsStore||{}).forEach(m=>(m.results||[]).forEach(r=>ids.add(r.athleteId)));
+    ids.forEach(id=>this.applyMyEvents(id,mine[id]||{}));
   }
   // A roster change that doesn't reach Firestore is only in front of the
   // coach who made it and disappears at sign-out, so unlike the other
@@ -4875,7 +4879,7 @@ class Component extends DCLogic {
   applyMyEvents(id,manualEntries){
     // Merge any coach-imported meet results so charts/season results include them automatically
     const mrEntries=this.getMeetResultEntries(id);
-    const entries=Object.keys(mrEntries).length?{...(manualEntries||{}),...mrEntries}:(manualEntries||{});
+    const entries=Object.keys(mrEntries).length?{...ScotSwimCore.dropLoggedTwice(manualEntries,mrEntries),...mrEntries}:(manualEntries||{});
     const s=this.byId[id];if(!s)return;
     if(!s.__origPrimary){s.__origPrimary=s.primary;s.__origPbs=s.pbs;s.__origHist=s.hist;s.__origGoals=s.goals;s.__origMeetLogByEv=s.meetLogByEv;}
     const byEvent={};
@@ -7617,7 +7621,7 @@ class Component extends DCLogic {
     // build when every diver on the roster enters every board).
     const simLineupRows=this.women.filter(s=>s.diver).map(s=>({name:s.name,cls:s.cls,home:s.home,ini:s.ini,avc:s.avc,
       slotId:this.slotIdOf(s.id),photo:this.photoOf(s.id),
-      dv1:s.pbs.DV1!=null?s.pbs.DV1.toFixed(1):'—',dv3:s.pbs.DV3!=null?s.pbs.DV3.toFixed(1):'—',
+      dv1:s.pbs.DV1!=null?s.pbs.DV1.toFixed(2):'—',dv3:s.pbs.DV3!=null?s.pbs.DV3.toFixed(2):'—',
       onTap:()=>this.setState({sel:s.id,meEvent:null})}));
     // Home "total athletes" tile — identical for both coaches, same as
     // Team/Attendance: the whole roster, swimmers and divers together, with
@@ -7865,10 +7869,10 @@ class Component extends DCLogic {
       ],
       diversM:this.men.filter(s=>s.diver).map(s=>({name:s.name,cls:s.cls,home:s.home,ini:s.ini,avc:s.avc,
         slotId:this.slotIdOf(s.id),photo:this.photoOf(s.id),photoEmpty:!this.photoOf(s.id),...this.frameOf(s.id),
-        dv1:s.pbs.DV1!=null?s.pbs.DV1.toFixed(1):'—',dv3:s.pbs.DV3!=null?s.pbs.DV3.toFixed(1):'—',onTap:()=>this.setState({sel:s.id,meEvent:null})})),
+        dv1:s.pbs.DV1!=null?s.pbs.DV1.toFixed(2):'—',dv3:s.pbs.DV3!=null?s.pbs.DV3.toFixed(2):'—',onTap:()=>this.setState({sel:s.id,meEvent:null})})),
       diversW:this.women.filter(s=>s.diver).map(s=>({name:s.name,cls:s.cls,home:s.home,ini:s.ini,avc:s.avc,
         slotId:this.slotIdOf(s.id),photo:this.photoOf(s.id),photoEmpty:!this.photoOf(s.id),...this.frameOf(s.id),
-        dv1:s.pbs.DV1!=null?s.pbs.DV1.toFixed(1):'—',dv3:s.pbs.DV3!=null?s.pbs.DV3.toFixed(1):'—',onTap:()=>this.setState({sel:s.id,meEvent:null})})),
+        dv1:s.pbs.DV1!=null?s.pbs.DV1.toFixed(2):'—',dv3:s.pbs.DV3!=null?s.pbs.DV3.toFixed(2):'—',onTap:()=>this.setState({sel:s.id,meEvent:null})})),
       ...(()=>{
         const DAY_ABBRS=['MON','TUE','WED','THU','FRI','SAT','SUN'];
         const now=new Date();

@@ -242,7 +242,8 @@
   // other. Two athletes fitting equally well is no match: a missing time
   // is easy to spot and add, a time on the wrong person is not.
   matchAthlete(name,athletes){
-    const words=n=>String(n||'').toLowerCase().trim().split(/\s+/);
+    // Neither first name begins the other here, so spell the pair out.
+    const words=n=>String(n||'').toLowerCase().trim().replace(/^abigail\b/,'abby').split(/\s+/);
     const w=words(name),full=w.join(' ');
     const exact=athletes.find(a=>words(a.name).join(' ')===full);
     if(exact)return exact;
@@ -291,7 +292,9 @@
         if(!cols)return;
         const teamCell=row.find(i=>Math.abs(i.x-cols.teamX)<=5);
         if(!teamCell||teamCell.str.toLowerCase()!==ours)return;
-        const name=row.filter(i=>i.x>=cols.nameX&&i.x<teamCell.x&&!/^=?\s*\d*$/.test(i.str)).map(i=>i.str).join(' ');
+        // Left of the name sits the place: "3", "= 3" for a tie, "X" for an
+        // exhibition swim, which is a real time that just doesn't score.
+        const name=row.filter(i=>i.x>=cols.nameX&&i.x<teamCell.x&&!/^(=?\s*\d*|X)$/.test(i.str)).map(i=>i.str).join(' ');
         const cells=row.filter(i=>i.x>teamCell.x&&i.x<cols.scoreX);
         const final=cells[cells.length-1];
         // DQ, scratch and no-show land here too: a real row, but no time.
@@ -307,6 +310,32 @@
   // read from the PDF, so any already saved for the meet are carried over.
   keepRelays(next,existing){
     return next.some(r=>r.relay)?next:[...next,...(existing||[]).filter(r=>r.relay)];
+  },
+  // Loading a season file over a meet that may already have results. The
+  // file wins for every event it has for an athlete, which is how a wrong
+  // time or date gets fixed. Anything it doesn't mention is kept: relay
+  // splits, and athletes or events someone added by hand.
+  mergeMeetResults(next,existing){
+    const swim=r=>r.athleteId+'|'+r.eventId+'|'+r.time,event=r=>r.athleteId+'|'+r.eventId;
+    const swims=new Set(next.map(swim)),events=new Set(next.filter(r=>!r.relay).map(event));
+    return [...next,...(existing||[]).filter(r=>!swims.has(swim(r))&&(r.relay||!events.has(event(r))))];
+  },
+  // An athlete who logged a meet swim themselves would see it twice once
+  // the official results are in. Same event, same time, and a date within
+  // a week (or none) is that swim, and the official date is the right one.
+  dropLoggedTwice(logged,official){
+    const val=t=>String(t||'').trim().split(':').reduce((a,p)=>a*60+parseFloat(p),0);
+    const rows=Object.values(official||{}).filter(r=>r&&!r.relay);
+    const out={};
+    Object.entries(logged||{}).forEach(([id,e])=>{
+      const twice=e&&rows.some(r=>{
+        if(r.eventId!==e.eventId||Math.abs(val(r.time)-val(e.time))>0.001)return false;
+        const a=this.parseEntryDate(e.date),b=this.parseEntryDate(r.date);
+        return !a||!b||Math.abs(a-b)<=7*864e5;
+      });
+      if(!twice)out[id]=e;
+    });
+    return out;
   },
   // The next few meets still to come (a meet in progress counts), soonest
   // first, whatever order the coach's list is in.

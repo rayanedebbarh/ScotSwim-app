@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>ScotSwim Results Upload</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -229,6 +230,18 @@
         <div style="margin-top:20px">
           <button class="btn" onclick="resetAll()">Upload Another Meet</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Several meets at once, from one file -->
+    <div class="card" id="step-season">
+      <div class="card-head"><span class="card-label">LOAD SEVERAL MEETS</span></div>
+      <div class="card-body">
+        <div class="msg" style="text-align:left;padding:0">Choose a ScotSwim season file (.json). You see what is in it before anything is saved, and the team is not sent an alert.</div>
+        <input type="file" accept=".json,application/json" id="season-input" onchange="onSeasonFile(event)">
+        <div id="season-list"></div>
+        <button class="btn" id="season-btn" onclick="saveSeason()" hidden>Save All Meets</button>
+        <div id="season-msg" class="msg" role="status" hidden></div>
       </div>
     </div>
 
@@ -607,6 +620,83 @@ async function doConfirm() {
     btn.disabled = false;
     btn.textContent = 'Save ' + parsedResults.length + ' Times';
     alert('Save failed: ' + (e.message || e));
+  }
+}
+
+// ── Season file: several meets in one go ─────────────────────────────
+// {"meets":[{"date":"2026-10-17","name":"…","results":[{athleteId,eventId,time,date,…}]}]}
+// A meet is found on the schedule by its first day, since the ids of
+// meets a coach added are random.
+let season = [];
+
+function seasonMsg(text) {
+  const el = document.getElementById('season-msg');
+  el.hidden = !text;
+  el.textContent = text;
+}
+
+async function onSeasonFile(e) {
+  const file = e.target.files[0];
+  const list = document.getElementById('season-list');
+  const btn = document.getElementById('season-btn');
+  season = []; list.textContent = ''; btn.hidden = true; seasonMsg('');
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data.meets) || !data.meets.length) throw new Error('this is not a season file.');
+    const missing = new Set();
+    for (const m of data.meets) {
+      const bad = (m.results || []).find(r => !r.athleteId || !EV_NAMES[r.eventId] || !r.time || !ScotSwimCore.parseEntryDate(r.date));
+      if (bad || !m.results) throw new Error('a result in ' + m.name + ' is incomplete.');
+      const onDay = meets.filter(x => x.dateStart === m.date);
+      const meet = onDay.find(x => x.id === m.date) || (onDay.length === 1 ? onDay[0] : null);
+      m.results.forEach(r => { if (!roster[r.athleteId.toLowerCase()]) missing.add(r.athleteId); });
+      const row = document.createElement('div');
+      row.className = 'result-row';
+      const name = document.createElement('div');
+      name.className = 'result-name';
+      name.textContent = fmtDate(m.date) + ' · ' + (meet ? meet.n : m.name + ' (not on the schedule, skipped)');
+      const count = document.createElement('div');
+      count.className = 'result-time';
+      count.textContent = m.results.length;
+      row.append(name, count);
+      list.appendChild(row);
+      if (meet) season.push({meet, results: m.results});
+    }
+    if (missing.size) seasonMsg('Not on the roster yet: ' + [...missing].join(', ') + '. Their results are saved and show up once a coach adds them with exactly these names.');
+    btn.hidden = !season.length;
+    btn.disabled = false;
+    btn.textContent = 'Save ' + season.length + ' Meet' + (season.length !== 1 ? 's' : '');
+  } catch (err) {
+    season = []; list.textContent = '';
+    seasonMsg('Could not read that file: ' + err.message);
+  }
+}
+
+async function saveSeason() {
+  if (!season.length) return;
+  const btn = document.getElementById('season-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    // One transaction, so either every meet is saved or none is, and
+    // nothing saved by someone else in the meantime is lost.
+    await db.runTransaction(async tx => {
+      const refs = season.map(s => db.collection('meetResults').doc(s.meet.id));
+      const prev = [];
+      for (const ref of refs) prev.push(await tx.get(ref));
+      season.forEach((s, i) => tx.set(refs[i], {
+        results: ScotSwimCore.mergeMeetResults(s.results, prev[i].exists ? prev[i].data().results : []),
+        importedAt: Date.now(),
+        meetLabel: s.meet.n + ' · ' + fmtDate(s.meet.dateStart),
+      }));
+    });
+    btn.hidden = true;
+    seasonMsg('Saved ' + season.length + ' meet' + (season.length !== 1 ? 's' : '') + '. Charts update on every phone right away.');
+    season = [];
+    document.getElementById('season-input').value = '';
+  } catch (err) {
+    btn.disabled = false; btn.textContent = 'Try Again';
+    seasonMsg('Nothing was saved: ' + (err.message || err));
   }
 }
 

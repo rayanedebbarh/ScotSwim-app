@@ -169,6 +169,10 @@ check('an unnamed untagged session is not a lift', C.isLiftSession({}), false);
     ...line(500, [18, 'Event #15 - 1 M Diving Women']), ...head(490, 'Pts'),
     ...line(480, [43, '3'], [58, 'Valerie Stone'], [184, 'Alma'], [518, '153.60'], [585, '3']),
   ];
+  const xSwim = [...line(700, [18, 'Event #29 - 200 IM Women']), ...head(690, 'Time'),
+    ...line(580, [43, 'X'], [58, 'Amy Reed'], [184, 'Alma'], [516, '2:47.90'], [585, '-'])];
+  check('results: an exhibition swim still counts as a time', C.parseMeetResults([xSwim], team, 'Alma').results.map(x => [x.athleteId, x.time]), [['Amy Reed', '2:47.90']]);
+  check('Abigail is Abby', C.matchAthlete('Abigail Lane', [{id: 'Abby Lane', name: 'Abby Lane'}]).id, 'Abby Lane');
   const r = C.parseMeetResults([page1, page2], team, 'Alma');
   check('results: final times only, right event, our team only', r.results.map(x => [x.athleteId, x.eventId, x.time]),
     [['Valerie Stone', '100BK', '1:08.95'], ['Amy Reed', '50FR', '24.37'], ['Valerie Stone', 'DV1', '153.60']]);
@@ -180,6 +184,22 @@ check('an unnamed untagged session is not a lift', C.isLiftSession({}), false);
   check('relay is not an individual event', C.meetEventId('200 Free Relay Men'), null);
   check('1000 free is not 100 free', C.meetEventId('1000 Free Women'), '1000FR');
   check('re-import keeps saved relay splits', C.keepRelays([{time: '1'}], [{time: '2', relay: 'A'}, {time: '3'}]), [{time: '1'}, {time: '2', relay: 'A'}]);
+}
+
+// --- mergeMeetResults, dropLoggedTwice ---
+{
+  const row = (athleteId, eventId, time, relay) => ({athleteId, eventId, time, ...(relay ? {relay} : {})});
+  check('season file: fixes its own events, keeps everything it does not mention',
+    C.mergeMeetResults([row('A', '50FR', '24.74'), row('A', '100BK', '1:05.00', 'lead-off')],
+      [row('A', '50FR', '29.99'), row('A', '100FR', '55.27'), row('B', '50FR', '25.00'), row('A', '100BK', '1:05.00', 'A'), row('A', '50FR', '24.10', 'A')])
+      .map(r => r.athleteId + r.eventId + r.time + (r.relay || '')),
+    ['A50FR24.74', 'A100BK1:05.00lead-off', 'A100FR55.27', 'B50FR25.00', 'A50FR24.10A']);
+  const official = {m: {eventId: '200FR', time: '2:03.00', date: '11/20/2026'}, r: {eventId: '50FR', time: '24.10', date: '11/19/2026', relay: 'A'}};
+  check('a swim logged by hand and officially shows once; other swims stay',
+    Object.keys(C.dropLoggedTwice({
+      sameWrongDay: {eventId: '200FR', time: '2:03.0', date: '11/19/2026'}, noDate: {eventId: '200FR', time: '2:03.00', date: ''},
+      lastYear: {eventId: '200FR', time: '2:03.00', date: '11/20/2025'}, slower: {eventId: '200FR', time: '2:04.00', date: '11/20/2026'},
+      relaySplit: {eventId: '50FR', time: '24.10', date: '11/19/2026'}}, official)), ['lastYear', 'slower', 'relaySplit']);
 }
 
 // --- upcomingMeets ---
