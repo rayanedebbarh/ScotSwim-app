@@ -161,6 +161,7 @@ A single HTML file is the entire application. The UI layer is a custom declarati
 | `trainingLog` | Training volume and lift check-ins | Athletes |
 | `goalWorkouts` | Coach-prescribed workouts | Coaches |
 | `training` | Weekly practice schedule | Coaches |
+| `profiles` | Photo, framing, bio and stats (weight stays on the private account) | The athlete |
 | `schedule` | Season meet calendar | Coaches |
 | `attendance` | Per-day attendance marks | Coaches |
 | `announcements` | Team announcements | Coaches |

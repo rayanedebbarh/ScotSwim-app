@@ -1,6 +1,6 @@
 // `node deliver.test.js`
 const assert = require('assert');
-const {audience, allowsPush, lockScreenText} = require('./deliver.js');
+const {audience, allowsPush, lockScreenText, pushMessage} = require('./deliver.js');
 
 const noon = Date.parse('2026-12-22T17:00:00Z');      // 12:00 in Michigan
 const night = Date.parse('2026-12-23T04:30:00Z');     // 23:30 in Michigan
@@ -26,4 +26,7 @@ check('other kinds still come through', allowsPush('lineup', {notifAnnouncements
 check('titled by kind', lockScreenText({type: 'pb', msg: 'x'}, {}), {title: 'New personal best', body: 'x'});
 check('preview off hides the message', lockScreenText({type: 'pb', msg: 'secret'}, {notifLockScreen: false}),
   {title: 'ScotSwim', body: 'You have a new notification'});
+check('sound on by default', pushMessage('t', {type: 'pb', msg: 'x'}, undefined).apns.payload.aps, {sound: 'default', badge: 1});
+check('sound off', pushMessage('t', {type: 'pb', msg: 'x'}, {notifVibrate: false}).apns.payload.aps, {badge: 1});
+check('canceled practice follows Training updates', allowsPush('practice', {notifTraining: false}, noon), false);
 console.log('✓ deliver tests passed');

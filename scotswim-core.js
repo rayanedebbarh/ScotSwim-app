@@ -311,6 +311,23 @@
   keepRelays(next,existing){
     return next.some(r=>r.relay)?next:[...next,...(existing||[]).filter(r=>r.relay)];
   },
+  // The minute of the day a session starts, from what the coach typed:
+  // "6:00 – 7:30 AM" is 6:00 AM, "11:00 – 1:00 PM" is 11:00 AM. Null when
+  // there is no clock time, as in "Anytime".
+  sessionStart(text){
+    const m = String(text || '').match(/(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?m\.?)?\s*(?:(?:-|–|—|to)\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m|$|\s)/i);
+    if (!m || !(m[3] || m[6])) return null;
+    const minutes = (h, min, half) => (h % 12 + (half.toLowerCase() === 'p' ? 12 : 0)) * 60 + Number(min || 0);
+    if (m[3]) return minutes(+m[1], m[2], m[3]);
+    // One AM or PM after a range belongs to its end. The start shares it,
+    // unless that would put the start after the end.
+    const start = minutes(+m[1], m[2], m[6]);
+    return start < minutes(+m[4], m[5], m[6]) ? start : (start + 720) % 1440;
+  },
+  // Start times of the day's practices, given which tag counts as one.
+  practiceStarts(sessions,tag){
+    return (sessions||[]).filter(s=>s&&s.tag===tag).map(s=>this.sessionStart(s.t)).filter(m=>m!=null);
+  },
   // Loading a season file over a meet that may already have results. The
   // file wins for every event it has for an athlete, which is how a wrong
   // time or date gets fixed. Anything it doesn't mention is kept: relay

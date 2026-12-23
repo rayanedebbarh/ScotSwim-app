@@ -10,7 +10,9 @@ New in this version:
 
 Fixes:
 
-• Practice reminders now appear while the app is open, and follow your coach's schedule changes
+• Practice reminders now reach a locked phone, count from the start of practice, and skip canceled days
+• Your photo, bio and stats are saved to your account, so they come back on a new phone and your teammates can see them. Your weight stays private.
+• Zoomed profile photos can be moved into place
 • "No reminder" now turns practice reminders off
 • Notification settings now follow your account to any phone
 • Stronger protection for team data and accounts
