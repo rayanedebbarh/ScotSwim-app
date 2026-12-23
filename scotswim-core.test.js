@@ -146,4 +146,48 @@ check('an unnamed untagged session is not a lift', C.isLiftSession({}), false);
   check('no new value means no comparison', C.isNewPB(30.0, undefined, false), false);
 }
 
+// --- meet results PDF ---
+{
+  const team = [{id: 'Valerie Stone', name: 'Valerie Stone'}, {id: 'Amy Reed', name: 'Amy Reed'},
+    {id: 'Sam Hill', name: 'Sam Hill'}, {id: 'Samantha Hill', name: 'Samantha Hill'}];
+  const line = (y, ...cells) => cells.map(([x, str]) => ({x, y, str}));
+  const head = (y, unit) => line(y, [23, 'Name'], [184, 'Team'], [525, unit], [568, 'Score']);
+  const page1 = [
+    ...line(700, [18, 'Event #1 - 200 Medley Relay Women']),
+    ...line(690, [23, 'Name'], [525, 'Time'], [568, 'Score']), ...line(680, [58, 'Amy Reed'], [200, '31.44']),
+    ...line(600, [18, 'Event #7 - 100 Back Women']), ...head(590, 'Time'),
+    ...line(580, [43, '1'], [58, 'Val Stone'], [184, 'Alma'], [340, '33.81 (33.81)'], [420, '1:08.95 (35.14)'], [516, '1:08.95'], [585, '4']),
+    ...line(570, [43, '2'], [58, 'Amy Reed'], [184, 'Albion'], [516, '1:09.00'], [585, '3']),
+    ...line(560, [58, 'Amy Reed'], [184, 'Alma'], [528, 'DQ'], [587, '-']),
+    ...line(550, [43, '4'], [58, 'New Person'], [184, 'Alma'], [516, '1:20.00'], [585, '1']),
+  ];
+  // Same y values as page 1, as real pages have.
+  const page2 = [
+    ...line(700, [18, 'Event #14 - 50 Free Women']), ...head(690, 'Time'),
+    ...line(580, [38, '= 3'], [58, 'Amy Reed'], [184, 'Alma'], [523, '24.37'], [585, '2.5']),
+    ...line(570, [127, '11.90'], [149, '(11.90)'], [258, '24.37']),
+    ...line(500, [18, 'Event #15 - 1 M Diving Women']), ...head(490, 'Pts'),
+    ...line(480, [43, '3'], [58, 'Valerie Stone'], [184, 'Alma'], [518, '153.60'], [585, '3']),
+  ];
+  const r = C.parseMeetResults([page1, page2], team, 'Alma');
+  check('results: final times only, right event, our team only', r.results.map(x => [x.athleteId, x.eventId, x.time]),
+    [['Valerie Stone', '100BK', '1:08.95'], ['Amy Reed', '50FR', '24.37'], ['Valerie Stone', 'DV1', '153.60']]);
+  check('results: someone not on the roster is reported', r.unmatched, ['New Person']);
+  check('results: an unknown layout gives nothing, not guesses',
+    C.parseMeetResults([line(700, [18, 'Event 3 Women 50 Free']).concat(line(690, [58, 'Amy Reed'], [300, '24.37']))], team, 'Alma').results, []);
+  check('an ambiguous short name matches nobody', C.matchAthlete('Sa Hill', team), null);
+  check('an exact name wins over a longer one', C.matchAthlete('Sam Hill', team).id, 'Sam Hill');
+  check('relay is not an individual event', C.meetEventId('200 Free Relay Men'), null);
+  check('1000 free is not 100 free', C.meetEventId('1000 Free Women'), '1000FR');
+  check('re-import keeps saved relay splits', C.keepRelays([{time: '1'}], [{time: '2', relay: 'A'}, {time: '3'}]), [{time: '1'}, {time: '2', relay: 'A'}]);
+}
+
+// --- upcomingMeets ---
+{
+  const m = [{id: 'c', dateStart: '2027-01-30'}, {id: 'a', dateStart: '2026-10-09'},
+    {id: 'b', dateStart: '2026-11-19', dateEnd: '2026-11-21'}];
+  check('past meets are dropped, soonest first, a meet under way stays', C.upcomingMeets(m, '2026-11-20', 3).map(x => x.id), ['b', 'c']);
+  check('none left', C.upcomingMeets(m, '2027-05-01', 3), []);
+}
+
 console.log(`✓ ${passed} assertions passed`);
