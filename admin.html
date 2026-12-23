@@ -628,6 +628,7 @@ async function doConfirm() {
 // A meet is found on the schedule by its first day, since the ids of
 // meets a coach added are random.
 let season = [];
+let seasonBests = null; // {athlete: {event: time}}, when the file has them
 
 function seasonMsg(text) {
   const el = document.getElementById('season-msg');
@@ -639,7 +640,7 @@ async function onSeasonFile(e) {
   const file = e.target.files[0];
   const list = document.getElementById('season-list');
   const btn = document.getElementById('season-btn');
-  season = []; list.textContent = ''; btn.hidden = true; seasonMsg('');
+  season = []; seasonBests = null; list.textContent = ''; btn.hidden = true; seasonMsg('');
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
@@ -662,6 +663,15 @@ async function onSeasonFile(e) {
       row.append(name, count);
       list.appendChild(row);
       if (meet) season.push({meet, results: m.results});
+    }
+    if (data.bests) {
+      const times = Object.values(data.bests).flatMap(b => Object.entries(b));
+      if (times.some(([ev, t]) => !EV_NAMES[ev] || !(parseFloat(t) > 0))) throw new Error('a personal best is incomplete.');
+      seasonBests = data.bests;
+      const row = document.createElement('div');
+      row.className = 'result-row';
+      row.textContent = 'Personal bests for ' + Object.keys(seasonBests).length + ' athletes, used to mark PRs';
+      list.appendChild(row);
     }
     if (missing.size) seasonMsg('Not on the roster yet: ' + [...missing].join(', ') + '. Their results are saved and show up once a coach adds them with exactly these names.');
     btn.hidden = !season.length;
@@ -689,6 +699,7 @@ async function saveSeason() {
         importedAt: Date.now(),
         meetLabel: s.meet.n + ' · ' + fmtDate(s.meet.dateStart),
       }));
+      if (seasonBests) tx.set(db.collection('meetResults').doc(ScotSwimCore.BESTS_DOC), {bests: seasonBests, importedAt: Date.now()});
     });
     btn.hidden = true;
     seasonMsg('Saved ' + season.length + ' meet' + (season.length !== 1 ? 's' : '') + '. Charts update on every phone right away.');

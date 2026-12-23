@@ -322,7 +322,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <div style="font-size:12.5px;color:rgba(42,18,24,.6)">set by you</div>
         </div>
         <div style="background:#fff;border:1px solid rgba(42,18,24,.07);border-radius:8px;padding:15px 16px">
-          <div style="font-size:10.5px;font-weight:700;letter-spacing:2px;color:rgba(42,18,24,.55)">PERSONAL BESTS</div>
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:2px;color:rgba(42,18,24,.55)">PERSONAL RECORDS</div>
           <div style="font-family:'Barlow Condensed';font-weight:800;font-size:34px;color:#2A1218;margin-top:6px">{{ pbCount }}</div>
           <div style="font-size:12.5px;color:rgba(42,18,24,.6)">set this season</div>
         </div>
@@ -562,7 +562,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <div style="font-size:12.5px;color:rgba(42,18,24,.6)">{{ attStatSubtitle }}</div>
          </div>
         <div style="background:#fff;border:1px solid rgba(42,18,24,.07);border-radius:8px;padding:15px 16px">
-          <div style="font-size:10.5px;font-weight:700;letter-spacing:2px;color:rgba(42,18,24,.55)">SEASON PBS</div>
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:2px;color:rgba(42,18,24,.55)">SEASON PRS</div>
           <div style="font-family:'Barlow Condensed';font-weight:800;font-size:34px;color:#2A1218;margin-top:6px">{{ seasonPbCount }}</div>
           <div style="font-size:12.5px;color:rgba(42,18,24,.6)">Logged this season</div>
         </div>
@@ -1842,31 +1842,33 @@ input::placeholder{color:rgba(245,233,220,.5)}
               <button onClick="{{ c.onTap }}" style="border:1.5px solid #6B1F33;background:{{ c.bg }};color:{{ c.fg }};border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">{{ c.n }}</button>
             </sc-for>
           </div>
-          <svg width="100%" viewBox="0 0 320 300" style="margin-top:8px">
-            <sc-for list="{{ det.chart.yTicks }}" as="g" hint-placeholder-count="5">
-              <line x1="{{ det.chart.plotLeft }}" x2="{{ det.chart.plotRight }}" y1="{{ g.y }}" y2="{{ g.y }}" style="stroke:rgba(42,18,24,.08);stroke-width:1"></line>
-              <foreignObject x="0" y="{{ g.ly }}" width="{{ det.chart.plotLeft }}" height="12" style="overflow:visible;pointer-events:none">
-                <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:right;padding-right:{{ det.chart.axisPad }};font-size:9px;font-weight:600;color:rgba(42,18,24,.45);font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box">{{ g.label }}</div>
-              </foreignObject>
-            </sc-for>
-            <line x1="{{ det.chart.plotLeft }}" x2="{{ det.chart.plotRight }}" y1="{{ det.chart.goalY }}" y2="{{ det.chart.goalY }}" style="stroke:#1B7A78;stroke-width:1.5;stroke-dasharray:5 4"></line>
-            <polyline points="{{ det.chart.pts }}" style="fill:none;stroke:#6B1F33;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"></polyline>
-            <sc-for list="{{ det.chart.dots }}" as="p" hint-placeholder-count="6">
-              <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" style="fill:{{ p.f }};stroke:#FFFDF9;stroke-width:2"></circle>
-              <foreignObject x="{{ p.fx }}" y="{{ p.fy }}" width="{{ p.fw }}" height="16" style="overflow:visible;pointer-events:none">
-                <div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;justify-content:center">
-                  <div style="font-size:9px;font-weight:700;color:{{ p.f }};background:#FFFDF9;padding:1px 3px;border-radius:3px;white-space:nowrap;font-variant-numeric:tabular-nums">{{ p.t }}</div>
-                </div>
-              </foreignObject>
-            </sc-for>
-          </svg>
-          <div style="position:relative;height:28px;margin-top:2px">
-            <sc-for list="{{ det.chart.labs }}" as="l" hint-placeholder-count="6">
-              <div style="position:absolute;top:0;left:{{ l.x }};transform:translateX(-50%);text-align:center;line-height:1.35;white-space:nowrap">
-                <div style="font-size:10px;font-weight:600;color:rgba(42,18,24,.45)">{{ l.n }}</div>
-                <div style="font-size:8.5px;font-weight:500;color:rgba(42,18,24,.35)">{{ l.d }}</div>
+          <div style="display:flex;margin-top:4px">
+            <div style="flex:none;position:relative;width:{{ det.chart.axisWidth }}">
+              <sc-for list="{{ det.chart.yTicks }}" as="g" hint-placeholder-count="5">
+                <div style="position:absolute;right:8px;top:{{ g.top }};transform:translateY(-50%);font-size:10px;line-height:1;font-weight:600;color:rgba(42,18,24,.5);font-variant-numeric:tabular-nums;white-space:nowrap">{{ g.label }}</div>
+              </sc-for>
+            </div>
+            <div class="appscroll" style="flex:1;min-width:0;display:flex;flex-direction:row-reverse;overflow-x:auto;overflow-y:hidden">
+              <div style="flex:none;position:relative;width:{{ det.chart.plotWidth }}">
+                <svg viewBox="{{ det.chart.plotBox }}" style="display:block;width:100%">
+                  <sc-for list="{{ det.chart.yTicks }}" as="g" hint-placeholder-count="5">
+                    <line x1="0" x2="{{ det.chart.plotRight }}" y1="{{ g.y }}" y2="{{ g.y }}" style="stroke:rgba(42,18,24,.08);stroke-width:1"></line>
+                  </sc-for>
+                  <line x1="0" x2="{{ det.chart.plotRight }}" y1="{{ det.chart.goalY }}" y2="{{ det.chart.goalY }}" style="stroke:#1B7A78;stroke-width:1.5;stroke-dasharray:5 4"></line>
+                  <polyline points="{{ det.chart.pts }}" style="fill:none;stroke:#6B1F33;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"></polyline>
+                  <sc-for list="{{ det.chart.dots }}" as="p" hint-placeholder-count="6">
+                    <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4.5" style="fill:{{ p.f }};stroke:#fff;stroke-width:2"></circle>
+                  </sc-for>
+                </svg>
+                <sc-for list="{{ det.chart.dots }}" as="p" hint-placeholder-count="6">
+                  <div style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,-100%);margin-top:-7px;padding:1px 3px;border-radius:4px;background:#fff;font-size:11px;line-height:1.1;font-weight:700;color:{{ p.f }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ p.t }}</div>
+                  <div style="position:absolute;left:{{ p.left }};top:{{ det.chart.datesTop }};transform:translateX(-50%);text-align:center;line-height:1.25;white-space:nowrap">
+                    <div style="font-size:10px;font-weight:600;color:rgba(42,18,24,.6)">{{ p.date }}</div>
+                    <div style="font-size:9px;font-weight:500;color:rgba(42,18,24,.42)">{{ p.year }}</div>
+                  </div>
+                </sc-for>
               </div>
-            </sc-for>
+            </div>
           </div>
           <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;font-weight:600">
             <span style="color:rgba(42,18,24,.6)">Season best <span style="color:#6B1F33;font-weight:800;font-variant-numeric:tabular-nums">{{ det.chart.pb }}</span></span>
@@ -1902,8 +1904,8 @@ input::placeholder{color:rgba(245,233,220,.5)}
                           <div style="font-size:11.5px;color:rgba(42,18,24,.55);margin-top:1px">{{ r.sub }}</div>
                         </sc-if>
                       </div>
-                      <sc-if value="{{ r.best }}" hint-placeholder-val="{{ false }}">
-                        <div style="font-size:9px;font-weight:700;letter-spacing:.8px;border-radius:4px;padding:3px 6px;color:#1B7A78;background:rgba(27,122,120,.1);white-space:nowrap">SEASON BEST</div>
+                      <sc-if value="{{ r.badge }}" hint-placeholder-val="{{ false }}">
+                        <div style="font-size:9px;font-weight:700;letter-spacing:.8px;border-radius:4px;padding:3px 6px;color:{{ r.badgeFg }};background:{{ r.badgeBg }};white-space:nowrap">{{ r.badge }}</div>
                       </sc-if>
                       <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#2A1218;font-variant-numeric:tabular-nums">{{ r.time }}</div>
                     </div>
@@ -1919,7 +1921,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
             </div>
             <div style="text-align:center">
               <div style="font-family:'Barlow Condensed';font-weight:800;font-size:22px;color:#1e7a4a;line-height:1">{{ det.seasonPbCount }}</div>
-              <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;color:rgba(42,18,24,.55);margin-top:3px">PBs</div>
+              <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;color:rgba(42,18,24,.55);margin-top:3px">PRs</div>
             </div>
             <div style="text-align:center">
               <div style="font-family:'Barlow Condensed';font-weight:800;font-size:22px;color:{{ det.bestRankColor }};line-height:1">{{ det.bestRankLabel }}</div>
@@ -2372,31 +2374,33 @@ input::placeholder{color:rgba(245,233,220,.5)}
                 <button onClick="{{ c.onTap }}" style="border:1.5px solid #6B1F33;background:{{ c.bg }};color:{{ c.fg }};border-radius:999px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">{{ c.n }}</button>
               </sc-for>
             </div>
-            <svg width="100%" viewBox="0 0 320 300" style="margin-top:8px">
-              <sc-for list="{{ selDet.chart.yTicks }}" as="g" hint-placeholder-count="5">
-                <line x1="{{ selDet.chart.plotLeft }}" x2="{{ selDet.chart.plotRight }}" y1="{{ g.y }}" y2="{{ g.y }}" style="stroke:rgba(42,18,24,.08);stroke-width:1"></line>
-                <foreignObject x="0" y="{{ g.ly }}" width="{{ selDet.chart.plotLeft }}" height="12" style="overflow:visible;pointer-events:none">
-                  <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:right;padding-right:{{ selDet.chart.axisPad }};font-size:9px;font-weight:600;color:rgba(42,18,24,.45);font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box">{{ g.label }}</div>
-                </foreignObject>
-              </sc-for>
-              <line x1="{{ selDet.chart.plotLeft }}" x2="{{ selDet.chart.plotRight }}" y1="{{ selDet.chart.goalY }}" y2="{{ selDet.chart.goalY }}" style="stroke:#1B7A78;stroke-width:1.5;stroke-dasharray:5 4"></line>
-              <polyline points="{{ selDet.chart.pts }}" style="fill:none;stroke:#6B1F33;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"></polyline>
-              <sc-for list="{{ selDet.chart.dots }}" as="p" hint-placeholder-count="6">
-                <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" style="fill:{{ p.f }};stroke:#FFFDF9;stroke-width:2"></circle>
-                <foreignObject x="{{ p.fx }}" y="{{ p.fy }}" width="{{ p.fw }}" height="16" style="overflow:visible;pointer-events:none">
-                  <div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;justify-content:center">
-                    <div style="font-size:9px;font-weight:700;color:{{ p.f }};background:#FFFDF9;padding:1px 3px;border-radius:3px;white-space:nowrap;font-variant-numeric:tabular-nums">{{ p.t }}</div>
-                  </div>
-                </foreignObject>
-              </sc-for>
-            </svg>
-            <div style="position:relative;height:28px;margin-top:2px">
-              <sc-for list="{{ selDet.chart.labs }}" as="l" hint-placeholder-count="6">
-                <div style="position:absolute;top:0;left:{{ l.x }};transform:translateX(-50%);text-align:center;line-height:1.35;white-space:nowrap">
-                  <div style="font-size:10px;font-weight:600;color:rgba(42,18,24,.45)">{{ l.n }}</div>
-                  <div style="font-size:8.5px;font-weight:500;color:rgba(42,18,24,.35)">{{ l.d }}</div>
+            <div style="display:flex;margin-top:4px">
+              <div style="flex:none;position:relative;width:{{ selDet.chart.axisWidth }}">
+                <sc-for list="{{ selDet.chart.yTicks }}" as="g" hint-placeholder-count="5">
+                  <div style="position:absolute;right:8px;top:{{ g.top }};transform:translateY(-50%);font-size:10px;line-height:1;font-weight:600;color:rgba(42,18,24,.5);font-variant-numeric:tabular-nums;white-space:nowrap">{{ g.label }}</div>
+                </sc-for>
+              </div>
+              <div class="appscroll" style="flex:1;min-width:0;display:flex;flex-direction:row-reverse;overflow-x:auto;overflow-y:hidden">
+                <div style="flex:none;position:relative;width:{{ selDet.chart.plotWidth }}">
+                  <svg viewBox="{{ selDet.chart.plotBox }}" style="display:block;width:100%">
+                    <sc-for list="{{ selDet.chart.yTicks }}" as="g" hint-placeholder-count="5">
+                      <line x1="0" x2="{{ selDet.chart.plotRight }}" y1="{{ g.y }}" y2="{{ g.y }}" style="stroke:rgba(42,18,24,.08);stroke-width:1"></line>
+                    </sc-for>
+                    <line x1="0" x2="{{ selDet.chart.plotRight }}" y1="{{ selDet.chart.goalY }}" y2="{{ selDet.chart.goalY }}" style="stroke:#1B7A78;stroke-width:1.5;stroke-dasharray:5 4"></line>
+                    <polyline points="{{ selDet.chart.pts }}" style="fill:none;stroke:#6B1F33;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"></polyline>
+                    <sc-for list="{{ selDet.chart.dots }}" as="p" hint-placeholder-count="6">
+                      <circle cx="{{ p.x }}" cy="{{ p.y }}" r="4.5" style="fill:{{ p.f }};stroke:#fff;stroke-width:2"></circle>
+                    </sc-for>
+                  </svg>
+                  <sc-for list="{{ selDet.chart.dots }}" as="p" hint-placeholder-count="6">
+                    <div style="position:absolute;left:{{ p.left }};top:{{ p.top }};transform:translate(-50%,-100%);margin-top:-7px;padding:1px 3px;border-radius:4px;background:#fff;font-size:11px;line-height:1.1;font-weight:700;color:{{ p.f }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ p.t }}</div>
+                    <div style="position:absolute;left:{{ p.left }};top:{{ selDet.chart.datesTop }};transform:translateX(-50%);text-align:center;line-height:1.25;white-space:nowrap">
+                      <div style="font-size:10px;font-weight:600;color:rgba(42,18,24,.6)">{{ p.date }}</div>
+                      <div style="font-size:9px;font-weight:500;color:rgba(42,18,24,.42)">{{ p.year }}</div>
+                    </div>
+                  </sc-for>
                 </div>
-              </sc-for>
+              </div>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-top:10px">
               <span style="color:rgba(42,18,24,.6)">Best <span style="color:#6B1F33;font-weight:800;font-variant-numeric:tabular-nums">{{ selDet.chart.pb }}</span></span>
@@ -2474,8 +2478,8 @@ input::placeholder{color:rgba(245,233,220,.5)}
                             <div style="font-size:11.5px;color:rgba(42,18,24,.55);margin-top:1px">{{ r.sub }}</div>
                           </sc-if>
                         </div>
-                        <sc-if value="{{ r.best }}" hint-placeholder-val="{{ false }}">
-                          <div style="font-size:9px;font-weight:700;letter-spacing:.8px;border-radius:4px;padding:3px 6px;color:#1B7A78;background:rgba(27,122,120,.1);white-space:nowrap">SEASON BEST</div>
+                        <sc-if value="{{ r.badge }}" hint-placeholder-val="{{ false }}">
+                          <div style="font-size:9px;font-weight:700;letter-spacing:.8px;border-radius:4px;padding:3px 6px;color:{{ r.badgeFg }};background:{{ r.badgeBg }};white-space:nowrap">{{ r.badge }}</div>
                         </sc-if>
                         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#2A1218;font-variant-numeric:tabular-nums">{{ r.time }}</div>
                       </div>
@@ -2491,7 +2495,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
               </div>
               <div style="text-align:center">
                 <div style="font-family:'Barlow Condensed';font-weight:800;font-size:22px;color:#1e7a4a;line-height:1">{{ selDet.seasonPbCount }}</div>
-                <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;color:rgba(42,18,24,.55);margin-top:3px">PBs</div>
+                <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;color:rgba(42,18,24,.55);margin-top:3px">PRs</div>
               </div>
               <div style="text-align:center">
                 <div style="font-family:'Barlow Condensed';font-weight:800;font-size:22px;color:{{ selDet.bestRankColor }};line-height:1">{{ selDet.bestRankLabel }}</div>
@@ -3553,211 +3557,54 @@ class Component extends DCLogic {
     const labs=data.map((d,i)=>({x:(X(i)/320*100).toFixed(2)+'%',n:d.short}));
     return {pts,dots,yTicks,labs,plotLeft:PL,plotRight:PR,axisPad:axisPad+'px'};
   }
+  // One event's progression. Every time sits centered above its point and
+  // every date centered below it, for every athlete and event: points are
+  // spaced so neighbouring labels can't touch, and a long history scrolls
+  // sideways, opening on the latest swims, instead of dropping labels.
+  // Sizes are in the drawing's own units, 320 across the card.
   chartFor(s,ev){
-    const dive=this.evMap[ev].dive;
-    const hist=s.hist[ev]||[];
-    const goal=this.goalOf(s,ev);
-    const vals=[...hist,goal];
-    let mn=Math.min(...vals),mx=Math.max(...vals);
-    const pad=(mx-mn)*0.15||1;mn-=pad;mx+=pad;
-    const PR=302,PT=32,PH=258;
-    const Y=t=>PT+((dive?(mx-t):(t-mn))/(mx-mn))*PH;
-    const boxW=str=>Math.max(30,Math.round(str.length*6.2+10));
-    // Gridline values are derived from this event's own mn/mx (already
-    // padded around this athlete's actual entered times), not a fixed
-    // scale — and the STEP itself now scales with that range too, always
-    // targeting roughly the same number of gridlines (~14-15) regardless
-    // of how wide or narrow the event's own time swing is. A flat forced
-    // step (0.5s for swim, 10pts for dive) used to mean a big swing
-    // (e.g. an ambitious goal set well below the actual times, or a
-    // dramatic season improvement) stretched that event's chart to 3-4x
-    // as many gridlines as a tighter one — same step size, wildly
-    // different visual density. This is what actually keeps every
-    // event's chart looking the same shape.
-    const tickVals=this.niceTicks(mn,mx,14);
-    // Snap the plotted range to the actual first/last gridline instead of
-    // the independently-computed 15%-padded mn/mx. niceTicks rounds OUT
-    // to the nearest step, so the tick range is always >= the padded one
-    // — the padding is preserved (often slightly roomier), but now the
-    // top and bottom gridlines land exactly on the plot's own edges by
-    // construction. Before this, a tick past the padded mx could compute
-    // a Y position beyond the plot area entirely, clipping its label off
-    // the bottom of the chart — most visible on a narrow-range chart
-    // (e.g. a single logged point) where that overshoot is largest
-    // relative to the whole range.
-    mn=tickVals[0];mx=tickVals[tickVals.length-1];
-    // Dive gridlines are always round numbers already (niceTicks picks
-    // 1/2/2.5/5/10 steps), so they don't need the decimal + " pts" suffix
-    // the point-value labels use — that suffix alone was blowing up the
-    // axis column's width and making dive charts read as a completely
-    // different shape from swim charts. Plain integers keep dive's axis
-    // column the same width as swim's.
-    const tickLabels=tickVals.map(v=>dive?String(Math.round(v)):this.fmtEv(ev,v));
-    // The axis column stays tight — a small, fixed padding-right on the
-    // tick text (not stretched to fit the first point's label), so the
-    // gridlines start right after the numbers instead of leaving a big
-    // gap. The first point sits at PL by construction and its value
-    // label is centered on it, so it still needs to clear the axis
-    // text — handled by nudging just the first point rightward (INSET)
-    // by exactly as much as its own label's width requires, rather than
-    // widening the whole axis column to make room for it.
-    const axisPad=10;
-    const maxTickW=Math.max(30,...tickLabels.map(t=>Math.round(t.length*5.6)));
-    const PL=Math.max(54,axisPad+maxTickW+6);
-    const firstLabelHalf=hist.length?boxW(this.fmtEv(ev,hist[0]))/2:0;
-    const INSET=Math.max(0,Math.ceil(firstLabelHalf-axisPad+6));
-    const X=i=>PL+INSET+i*((PR-PL-INSET)/(hist.length-1||1));
-    const yTicks=tickVals.map((v,i)=>({y:Y(v).toFixed(1),ly:(Y(v)-6).toFixed(1),label:tickLabels[i]}));
-    const pts=hist.map((t,i)=>X(i).toFixed(1)+','+Y(t).toFixed(1)).join(' ');
+    const dive=this.evMap[ev].dive,hist=s.hist[ev]||[],goal=this.goalOf(s,ev);
+    const vals=[...hist,goal],lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.15||1;
+    const ticks=this.niceTicks(lo-pad,hi+pad,5),mn=ticks[0],mx=ticks[ticks.length-1];
+    // Whole-number gridlines don't need their ".00".
+    const whole=ticks.every(v=>Number.isInteger(v));
+    const tickLabels=ticks.map(v=>whole?(dive?String(v):this.fmtEv(ev,v).replace(/\.00$/,'')):this.fmtEv(ev,v));
+    const dates=this.chartDates(s,ev,hist.length);
+    const years=new Set(dates.map(d=>d[1]).filter(Boolean)).size>0;
+    const ctx=this._chartCtx=this._chartCtx||document.createElement('canvas').getContext('2d');
+    const width=(font,list)=>{ctx.font=font+" 'Barlow',sans-serif";return Math.max(0,...list.map(t=>ctx.measureText(t).width));};
+    const times=hist.map(t=>this.fmtEv(ev,t).replace(' pts',''));
+    const labelW=Math.max(width('700 11px',times),width('600 10px',dates.map(d=>d[0])))+8;
+    const PT=28,PH=176,AXIS=Math.ceil(width('600 10px',tickLabels))+10,VIEW=320-AXIS;
+    const edge=labelW/2+2,n=hist.length;
+    const step=n>1?Math.max((VIEW-edge*2)/(n-1),labelW+6):0;
+    const W=n>1?Math.max(VIEW,edge*2+step*(n-1)):VIEW;
+    const X=i=>n>1?edge+i*step:VIEW/2;
+    const Y=t=>PT+(dive?mx-t:t-mn)/(mx-mn)*PH;
+    const H=PT+PH+(years?36:24),f=v=>v.toFixed(1),pct=(v,of)=>(v/of*100).toFixed(3)+'%';
     const best=dive?Math.max(...hist):Math.min(...hist);
-    // Every label sits at the same fixed, tight distance from its own
-    // point — never stretched further away to dodge the polyline, so the
-    // gap reads identically everywhere, on every event's chart. A peak
-    // labels above and a valley labels below by default (that's where the
-    // open space actually is), but that default is only ever a starting
-    // guess — it's checked against the two real line segments touching
-    // this point (Liang-Barsky segment/box clipping, `segHitsBox`), and if
-    // the label's own box would actually cross either one, it's tried
-    // again: same side but shifted fully left or right (edge flush with
-    // the point instead of centered on it), then the opposite side,
-    // centered and shifted. This matters most on a steadily rising or
-    // falling run — a point there is neither a clean peak nor a valley,
-    // so the "same distance, correct side" guess alone isn't enough:
-    // slope alone tells nothing about how the specific label's box
-    // sits against that point's own two segments, and a wide label on a
-    // steep segment used to end up cut straight through by the line. The
-    // first candidate that clears both segments wins; only if every
-    // candidate still crosses something (rare) does it fall back to the
-    // plain default. When two labels still collide with each other
-    // (close-together points, 5+ entries in one event), the loser gets
-    // pushed one more row further in its OWN chosen direction — away from
-    // its point, never flipped to the other side, so it can't end up
-    // crossing the line as a side effect of dodging another label.
-    if(!this._pointLabelCtx)this._pointLabelCtx=document.createElement('canvas').getContext('2d');
-    this._pointLabelCtx.font="700 9px 'Barlow',sans-serif";
-    const measurePt=str=>this._pointLabelCtx.measureText(str).width;
-    const boxWReal=str=>Math.max(20,Math.ceil(measurePt(str))+8);
-    const CLR=6,LH=16,GAP=2;
-    const xs=hist.map((t,i)=>X(i));
-    const ys=hist.map(t=>Y(t));
-    const sideOf=i=>{
-      const y=ys[i],L=ys[i-1],R=ys[i+1];
-      if(L===undefined)return y<=R?'above':'below';
-      if(R===undefined)return y<=L?'above':'below';
-      if(y<=Math.min(L,R))return 'above';
-      if(y>=Math.max(L,R))return 'below';
-      return 'above';
-    };
-    // Liang-Barsky: does the segment (x1,y1)-(x2,y2) cross the axis-aligned
-    // box [bx,bx+bw] x [by,by+bh] anywhere along its length?
-    const segHitsBox=(x1,y1,x2,y2,bx,by,bw,bh)=>{
-      let t0=0,t1=1;
-      const dx=x2-x1,dy=y2-y1;
-      const clip=(p,q)=>{
-        if(p===0)return q>=0;
-        const r=q/p;
-        if(p<0){if(r>t1)return false;if(r>t0)t0=r;}
-        else{if(r<t0)return false;if(r<t1)t1=r;}
-        return true;
-      };
-      return clip(-dx,x1-bx)&&clip(dx,(bx+bw)-x1)&&clip(-dy,y1-by)&&clip(dy,(by+bh)-y1)&&t0<=t1;
-    };
-    const placed=[];
-    const dots=hist.map((t,i)=>{
-      const x=xs[i],y=ys[i];
-      const label=this.fmtEv(ev,t);
-      const lw=boxWReal(label);
-      const clampX=fx=>Math.min(318-lw,Math.max(2,fx));
-      const prefSide=sideOf(i);
-      const candidates=[];
-      [prefSide,prefSide==='above'?'below':'above'].forEach(side=>{
-        [x-lw/2,x-lw,x].forEach(rawFx=>{
-          candidates.push({side,fx:clampX(rawFx)});
-        });
-      });
-      const hitsLine=c=>{
-        const fy=c.side==='above'?y-CLR-LH:y+CLR;
-        if(i>0&&segHitsBox(xs[i-1],ys[i-1],x,y,c.fx,fy,lw,LH))return true;
-        if(i<hist.length-1&&segHitsBox(x,y,xs[i+1],ys[i+1],c.fx,fy,lw,LH))return true;
-        return false;
-      };
-      const chosen=candidates.find(c=>!hitsLine(c))||candidates[0];
-      const side=chosen.side,fx=chosen.fx;
-      let fy=side==='above'?y-CLR-LH:y+CLR,moved=true;
-      while(moved){
-        moved=false;
-        for(const b of placed){
-          const xOverlap=fx<b.fx+b.lw+GAP&&b.fx<fx+lw+GAP;
-          const yOverlap=fy<b.fy+LH+GAP&&b.fy<fy+LH+GAP;
-          if(xOverlap&&yOverlap){fy=side==='above'?b.fy-LH-GAP:b.fy+LH+GAP;moved=true;}
-        }
-      }
-      fy=Math.max(4,Math.min(280,fy));
-      placed.push({fx,fy,lw});
-      return {x:x.toFixed(1),y:y.toFixed(1),
-        fx:fx.toFixed(1),fy:fy.toFixed(1),fw:lw,
-        f:t===best?'#1B7A78':'#6B1F33',t:label};
-    });
-    const hasRealLog=!!(s.meetLogByEv&&s.meetLogByEv[ev]);
-    const meetLog=(hasRealLog?s.meetLogByEv[ev]:this.HM).slice(0,hist.length);
-    // Every x-axis label shows only the date the time was set — never a
-    // meet name, for any athlete — formatted the same way (month+day on
-    // top, year below) regardless of source. Self-logged entries are
-    // already 2-element [month+day, year] tuples. The seeded placeholder
-    // history some demo athletes carry (this.HM, or a specific athlete's
-    // own hardcoded meetLogByEv override) is a 3-element
-    // [meet name, month, short "M/D" date] tuple with no year in it —
-    // detected by shape here rather than by hasRealLog, since a seeded
-    // override lives in the same s.meetLogByEv property real self-logged
-    // data does — so its year is inferred from the season the month
-    // falls in (Aug-Dec = first calendar year of the season, Jan-Jul =
-    // the second) and it's reformatted through the same date parts
-    // helper real entries use, for one consistent look everywhere.
-    const seasonYear=mo=>['Aug','Sep','Oct','Nov','Dec'].includes(mo)?2026:2027;
-    const allLabs=meetLog.map((m,i)=>{
+    return {
+      axisWidth:(AXIS/320*100).toFixed(3)+'%',datesTop:pct(PT+PH+9,H),
+      plotBox:`0 0 ${f(W)} ${H}`,plotWidth:(W/VIEW*100).toFixed(3)+'%',plotRight:f(W),
+      yTicks:ticks.map((v,i)=>({y:f(Y(v)),top:pct(Y(v),H),label:tickLabels[i]})),
+      pts:hist.map((t,i)=>f(X(i))+','+f(Y(t))).join(' '),
+      dots:hist.map((t,i)=>({x:f(X(i)),y:f(Y(t)),t:times[i],left:pct(X(i),W),top:pct(Y(t),H),
+        date:dates[i][0],year:dates[i][1],f:t===best?'#1B7A78':'#6B1F33'})),
+      goalY:f(Y(goal)),goal:this.fmtEv(ev,goal),pb:this.fmtEv(ev,best)};
+  }
+  // The day each swim on the chart was swum, as ["Nov 19", "2026"].
+  chartDates(s,ev,n){
+    const log=(s.meetLogByEv&&s.meetLogByEv[ev])||this.HM;
+    return Array.from({length:n},(_,i)=>{
+      let m=log[i]||[];
+      // Built-in history is [meet, month, "M/D"], with the year left to the
+      // season it falls in.
       if(m.length>=3){
-        const parts=(m[2]||'').split('/').map(Number);
-        if(parts[0]&&parts[1]){
-          const dp=this.fmtEntryDateParts(new Date(seasonYear(m[1]),parts[0]-1,parts[1]));
-          return {n:dp[0],d:dp[1],x:(X(i)/320*100).toFixed(2)+'%'};
-        }
-        return {n:'',d:'',x:(X(i)/320*100).toFixed(2)+'%'};
+        const [mo,day]=(m[2]||'').split('/').map(Number);
+        m=mo&&day?this.fmtEntryDateParts(new Date(mo>=8?2026:2027,mo-1,day)):[];
       }
-      return {n:m[0]||'',d:m[1]||'',x:(X(i)/320*100).toFixed(2)+'%'};
+      return [(m[0]||'').replace(/,$/,''),m[1]||''];
     });
-    // A self-logged event can carry far more points than the 6-meet
-    // synthetic history ever did, and every x-axis slot is evenly spaced
-    // regardless of count — past a certain number of points, a label at
-    // every slot runs into its neighbors. Each label is centered on its
-    // point, so two neighbors only actually collide when their gap is
-    // less than the AVERAGE of their two widths, not the width of
-    // whichever's widest overall — a uniform "widest label" threshold
-    // over-thins pairs of short labels next to each other. So this walks
-    // left to right, keeping a label only once it clears that real
-    // pairwise half-width test against the last one kept, using each
-    // label's own actual measured width (browser canvas metrics, not a
-    // hand-tuned per-character guess) — first and last point are always
-    // kept so the visible range's start/end stay readable, even if that
-    // means dropping whichever kept label sits closest to the end.
-    if(!this._labelMeasureCtx)this._labelMeasureCtx=document.createElement('canvas').getContext('2d');
-    this._labelMeasureCtx.font="600 10px 'Barlow',sans-serif";
-    const measureLab=str=>this._labelMeasureCtx.measureText(str||'').width;
-    const labW=allLabs.map(l=>Math.max(measureLab(l.n),measureLab(l.d)));
-    const BUF=3;
-    const fits=(i,j)=>(X(j)-X(i))>=(labW[i]+labW[j])/2+BUF;
-    const showIdx=hist.length?[0]:[];
-    for(let i=1;i<hist.length-1;i++){
-      if(fits(showIdx[showIdx.length-1],i))showIdx.push(i);
-    }
-    if(hist.length>1){
-      const last=hist.length-1;
-      if(showIdx.length&&!fits(showIdx[showIdx.length-1],last))showIdx.pop();
-      showIdx.push(last);
-    }
-    const showSet=new Set(showIdx);
-    const labs=allLabs.filter((_,i)=>showSet.has(i));
-    return {ev:this.evMap[ev].n,pts,dots,yTicks,plotLeft:PL,plotRight:PR,axisPad:axisPad+'px',goalY:Y(goal).toFixed(1),
-      labs,pb:this.fmtEv(ev,best),goal:this.fmtEv(ev,goal)};
   }
   detailFor(s,evSel){
     // Every athlete on the roster starts with real bio info (name, class,
@@ -4006,13 +3853,7 @@ class Component extends DCLogic {
     const ssd=new Date(this.SEASON_FIRST_MONDAY+'T00:00:00');
     const ordLabel=n=>n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
     const _fmtD=dateObj=>{const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return M[dateObj.getMonth()]+' '+dateObj.getDate();};
-    // Every dated swim this season: official results under their meet, the
-    // athlete's own entries together under "Added by hand".
-    const official=this.getMeetResultEntries(s.id);
-    const swims=Object.values({...ScotSwimCore.dropLoggedTwice(this.state.myEvents[s.id]||{},official),...official}).map(e=>{
-      const ev=this.evMap[e.eventId],date=this.parseEntryDate(e.date),v=this.swimValue(e.time,ev&&ev.dive);
-      return ev&&v&&date&&date>=ssd?{...e,v,date,dive:ev.dive,evName:ev.n}:null;
-    }).filter(Boolean);
+    const swims=this.seasonSwims(s);
     // Relay legs have their own line but don't count as a season best,
     // the same as in the chart.
     const seasonBest={};
@@ -4020,6 +3861,7 @@ class Component extends DCLogic {
       const b=seasonBest[x.eventId];
       if(!x.relay&&(!b||(x.dive?x.v>b.v:x.v<b.v)))seasonBest[x.eventId]=x;
     });
+    const prSwims=this.seasonPRs(s,swims);
     const seasonRank={};
     Object.values(seasonBest).forEach(({eventId,dive,v})=>{
       const better=(this.all||[]).filter(u=>u.id!==s.id&&((u.hist||{})[eventId]||[]).some((t,i)=>{
@@ -4057,12 +3899,11 @@ class Component extends DCLogic {
         rows:g.swims.map(x=>{
           const sub=[byMeet&&oneDay?'':_fmtD(x.date),relayLabel(x)].filter(Boolean).join(' · ');
           return {name:byMeet?x.evName:meetName(x.meetId),sub,hasSub:!!sub,
-            best:seasonBest[x.eventId]===x,time:this.fmtEv(x.eventId,x.v)};
+            badge:prSwims.has(x)?'PR':seasonBest[x.eventId]===x?'SEASON BEST':'',
+            badgeBg:prSwims.has(x)?'#1B7A78':'rgba(27,122,120,.1)',badgeFg:prSwims.has(x)?'#fff':'#1B7A78',time:this.fmtEv(x.eventId,x.v)};
         })};
     });
 
-    let selSeasonPbCount=0;
-    if(hasReal){(primary||[]).forEach(evId=>{const h=s.hist[evId]||[];const dates=(s.dateLogByEv||{})[evId]||[];const isDive=!!(this.evMap[evId]&&this.evMap[evId].dive);let best=isDive?-Infinity:Infinity;h.forEach((t,i)=>{const isNew=isDive?t>best:t<best;if(!isNew)return;best=t;const d=dates[i];if(d&&d>=ssd)selSeasonPbCount++;});});}
     const allRanks=Object.values(seasonRank);
     const bestRankNum=allRanks.length?Math.min(...allRanks):null;
     return {name:s.name,first:s.name.split(' ')[0].toUpperCase(),ini:s.ini,cls:effCls,pos:effPos,showStrokes:!s.diver,home:effHome,imp:impText,isDiver:s.diver,
@@ -4124,7 +3965,7 @@ class Component extends DCLogic {
       onWeightChange:e=>setStat('weight',e.target.value),
       onHsChange:e=>setStat('hs',e.target.value),
       seasonViews,seasonGroups,hasSeasonResults:swims.length>0,seasonResultsEmpty:swims.length===0,
-      seasonEvCount:String(new Set(swims.map(x=>x.eventId)).size),seasonPbCount:String(selSeasonPbCount),
+      seasonEvCount:String(new Set(swims.map(x=>x.eventId)).size),seasonPbCount:String(prSwims.size),
       bestRankLabel:bestRankNum?ordLabel(bestRankNum):'—',bestRankColor:bestRankNum===1?'#a36b00':'#6B1F33'};
   }
   // Meet-day lineup (heat sheet) for one meet — replaces the paper
@@ -5066,7 +4907,7 @@ class Component extends DCLogic {
   swimValue(text,dive){
     const p=(text||'').trim().split(':').map(parseFloat);
     const v=!dive&&p.length>1?p[0]*60+p[1]:p[0];
-    return v>0?v:0;
+    return v>0?Math.round(v*100)/100:0;
   }
   getMeetResultEntries(athleteId){
     const store=this._meetResultsStore||{};
@@ -5079,6 +4920,32 @@ class Component extends DCLogic {
       });
     });
     return entries;
+  }
+  // Every dated swim this season: official results under their meet, plus
+  // the athlete's own entries.
+  seasonSwims(s){
+    const from=new Date(this.SEASON_FIRST_MONDAY+'T00:00:00'),official=this.getMeetResultEntries(s.id);
+    return Object.values({...ScotSwimCore.dropLoggedTwice(this.state.myEvents[s.id]||{},official),...official}).map(e=>{
+      const ev=this.evMap[e.eventId],date=this.parseEntryDate(e.date),v=this.swimValue(e.time,ev&&ev.dive);
+      return ev&&v&&date&&date>=from?{...e,v,date,dive:ev.dive,evName:ev.n}:null;
+    }).filter(Boolean);
+  }
+  // Which of those are PRs: they match or beat the athlete's personal best
+  // on SwimCloud, loaded with the season file. An event without one to
+  // compare with has no PR. A relay lead-off can be a PR; the other legs
+  // start with a flying takeover and can't.
+  seasonPRs(s,swims=this.seasonSwims(s)){
+    const known=(((this._meetResultsStore||{})[ScotSwimCore.BESTS_DOC]||{}).bests||{})[s.id]||{};
+    const prs=new Set();
+    new Set(swims.map(x=>x.eventId)).forEach(evId=>{
+      const dive=this.evMap[evId].dive,limit=this.swimValue(known[evId],dive);
+      if(!limit)return;
+      const own=swims.filter(x=>x.eventId===evId&&(!x.relay||x.relay==='lead-off'));
+      const top=own.reduce((b,x)=>!b||(dive?x.v>b.v:x.v<b.v)?x:b,null);
+      const allTime=[limit,...(s.hasLogged&&s.hist[evId]||[])];
+      if(top&&(dive?top.v>=Math.max(...allTime):top.v<=Math.min(...allTime)))prs.add(top);
+    });
+    return prs;
   }
   startMeetResultsSync(){
     if(!this.fbReady)return;
@@ -7857,30 +7724,7 @@ class Component extends DCLogic {
     // actually begin rather than surface that noise.
     const seasonPbRoster=isDivingCoach?this.all.filter(s=>s.diver):this.all.filter(s=>!s.diver);
     seasonPbRoster.forEach(s=>this.fetchOthersMyEvents(s.id));
-    // Bests set *this* season, not every best an athlete has ever set.
-    // The running best still starts from their earlier times, so beating
-    // a personal best from last season counts — it's the date the time
-    // was swum that decides, which is why dateLogByEv is carried
-    // alongside hist. An athlete with nothing logged since the season
-    // opened therefore contributes nothing, as they should.
-    const seasonStartDate=new Date(this.SEASON_FIRST_MONDAY+'T00:00:00');
-    const seasonPbCount=!SEASON_STARTED?0:seasonPbRoster.filter(s=>s.hasLogged).reduce((sum,s)=>{
-      let c=0;
-      (s.primary||[]).forEach(evId=>{
-        const h=s.hist[evId]||[];
-        const dates=(s.dateLogByEv||{})[evId]||[];
-        const dive=this.evMap[evId].dive;
-        let best=dive?-Infinity:Infinity;
-        h.forEach((t,i)=>{
-          const isNew=dive?t>best:t<best;
-          if(!isNew)return;
-          best=t;
-          const d=dates[i];
-          if(d&&d>=seasonStartDate)c++;
-        });
-      });
-      return sum+c;
-    },0);
+    const seasonPbCount=!SEASON_STARTED?0:seasonPbRoster.reduce((sum,s)=>sum+this.seasonPRs(s).size,0);
     // Diving coach only ever has divers to manage — a gender with none
     // (Men, currently) isn't a real tab for them.
     const goalSegs=[['M','MEN'],['W','WOMEN']]
@@ -8127,7 +7971,7 @@ class Component extends DCLogic {
       heroIsDiver:user.diver,heroIsMen:!user.diver&&user.gender==='M',heroIsWomen:!user.diver&&user.gender==='W',
       nextMeetLabel:nextIsOpener?'SEASON OPENER':'NEXT MEET',daysToLabel:nextIsOpener?'DAYS TO OPENER':'DAYS TO NEXT MEET',
       nextMeet,cdDays:String(cdDays),nextShortName:nextMeet.n,
-      pbCount:(()=>{if(!user.hasLogged||!SEASON_STARTED)return '0';const ssd=new Date(this.SEASON_FIRST_MONDAY+'T00:00:00');let c=0;(user.primary||[]).forEach(evId=>{const h=user.hist[evId]||[];const dates=(user.dateLogByEv||{})[evId]||[];const dive=this.evMap[evId].dive;let best=dive?-Infinity:Infinity;h.forEach((t,i)=>{const isNew=dive?t>best:t<best;if(!isNew)return;best=t;const d=dates[i];if(d&&d>=ssd)c++;});});return String(c);})(),
+      pbCount:SEASON_STARTED?String(this.seasonPRs(user).size):'0',
       selfList,selfCount,selfEmpty:selfList.length===0,addOpts,addSel,addEvtVal:'',
       allSelfBtn:()=>this.setState({showAllSelf:!st.showAllSelf}),
       allSelfLabel:st.showAllSelf?'Top 3 ‹':'All goals ›',

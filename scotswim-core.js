@@ -342,6 +342,9 @@
   practiceStarts(sessions,tag){
     return (sessions||[]).filter(s=>s&&s.tag===tag).map(s=>this.sessionStart(s.t)).filter(m=>m!=null);
   },
+  // Personal bests from SwimCloud, {athlete: {event: time}}, are kept beside
+  // the meets, in meetResults under this name.
+  BESTS_DOC:'personal-bests',
   // Loading a season file over a meet that may already have results. The
   // file wins for every event it has for an athlete, which is how a wrong
   // time or date gets fixed. Anything it doesn't mention is kept: relay
