@@ -219,4 +219,21 @@ check('an unnamed untagged session is not a lift', C.isLiftSession({}), false);
   check('no swims', C.groupSwims([], x => x.m), []);
 }
 
+{
+  const ids = l => C.withSessionIds(l).map(s => s.aid);
+  const day = [{t: '6:00 – 7:30 AM', n: 'Swim', tag: 'POOL'}, {t: '2:00 – 3:00 PM', n: 'Lift — team', tag: 'LIFT'}, {t: '4 - 6 PM', n: 'Swim', tag: 'POOL'}];
+  check('sessions are numbered by kind', ids(day), ['swim-1', 'lift-1', 'swim-2']);
+  check('ids stay when the first is removed', ids(C.withSessionIds(day).slice(1)), ['lift-1', 'swim-2']);
+  check('a number in use is not given twice', ids([{tag: 'POOL'}, {tag: 'POOL', aid: 'swim-1'}]), ['swim-2', 'swim-1']);
+  check('the first diving session is swim-1 too', ids([{tag: 'DIVE'}]), ['swim-1']);
+  check('start times', C.attSessions(day).map(s => s.time), ['6:00 AM', '2:00 PM', '4:00 PM']);
+  check('rest is not a session', C.attSessions([{tag: 'REST', n: 'Off'}]), []);
+  const own = C.attSessions([{t: 'Anytime', n: 'Lift on your own', tag: 'LIFT'}, {t: '6 AM', n: 'Lift — team', tag: 'LIFT', solo: true}]);
+  check('own-time lift', own.map(s => s.solo + ' ' + s.time), ['true Anytime', 'false 6:00 AM']);
+  const mix = C.attSessions([{t: '6 AM', tag: 'POOL'}, {t: '6 AM', tag: 'DIVE'}]);
+  check('pool and diving together', mix.map(s => [s.diversOnly, s.diversOptional].join()), ['false,true', 'true,false']);
+  check('diving alone is for everyone', C.attSessions([{tag: 'DIVE'}])[0].diversOnly, false);
+  check('empty day', C.attSessions(undefined), []);
+}
+
 console.log(`✓ ${passed} assertions passed`);
