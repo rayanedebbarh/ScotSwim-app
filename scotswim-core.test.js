@@ -210,4 +210,13 @@ check('an unnamed untagged session is not a lift', C.isLiftSession({}), false);
   check('none left', C.upcomingMeets(m, '2027-05-01', 3), []);
 }
 
+// --- groupSwims ---
+{
+  const w = (id, m, day) => ({id, m, date: new Date(2026, 10, day)});
+  const show = g => g.map(x => x.key + ':' + x.swims.map(y => y.id).join(''));
+  check('newest meet first, newest swim first, same day keeps its order',
+    show(C.groupSwims([w('a', 'old', 7), w('b', 'new', 19), w('c', 'new', 21), w('d', 'new', 21)], x => x.m)), ['new:cdb', 'old:a']);
+  check('no swims', C.groupSwims([], x => x.m), []);
+}
+
 console.log(`✓ ${passed} assertions passed`);

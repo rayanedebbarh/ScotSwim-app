@@ -311,6 +311,20 @@
   keepRelays(next,existing){
     return next.some(r=>r.relay)?next:[...next,...(existing||[]).filter(r=>r.relay)];
   },
+  // A swimmer's season swims, folded into groups with the newest first.
+  // key(swim) names the group a swim belongs to. Within a group swims are
+  // newest first too, and keep their given order on the same day.
+  groupSwims(swims,key){
+    const groups=new Map();
+    swims.forEach((x,i)=>{
+      const k=key(x);
+      if(!groups.has(k))groups.set(k,[]);
+      groups.get(k).push({x,i});
+    });
+    return [...groups].map(([k,list])=>({key:k,
+      swims:list.sort((a,b)=>b.x.date-a.x.date||a.i-b.i).map(({x})=>x)}))
+      .sort((a,b)=>b.swims[0].date-a.swims[0].date);
+  },
   // The minute of the day a session starts, from what the coach typed:
   // "6:00 – 7:30 AM" is 6:00 AM, "11:00 – 1:00 PM" is 11:00 AM. Null when
   // there is no clock time, as in "Anytime".
