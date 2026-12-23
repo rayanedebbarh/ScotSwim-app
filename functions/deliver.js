@@ -4,6 +4,8 @@
 const TITLES = {
   announcement: 'Team announcement',
   schedule: 'Meet schedule updated',
+  practice: 'Practice update',
+  reminder: 'Practice reminder',
   goal: 'New goal for you',
   lineup: 'Meet lineup posted',
   results: 'Meet results are in',
@@ -22,6 +24,7 @@ const SWITCH = {
   attendance: 'notifAttendance',
   absence: 'notifAttendance',
   schedule: 'notifTraining',
+  practice: 'notifTraining',
   announcement: 'notifAnnouncements',
   pb: 'notifMilestones',
   goalHit: 'notifMilestones',
@@ -80,4 +83,20 @@ function lockScreenText(n, prefs) {
   return {title: TITLES[n.type] || 'ScotSwim', body: n.msg};
 }
 
-module.exports = {audience, allowsPush, lockScreenText};
+// The message for one phone. "Sound and vibration" off leaves the sound
+// out, which on an iPhone is also what makes it buzz.
+function pushMessage(token, n, prefs) {
+  const loud = !(prefs && prefs.notifVibrate === false);
+  return {
+    token,
+    notification: lockScreenText(n, prefs),
+    // Read by the app when the banner is tapped, to open the right screen.
+    // ref points at the specific item (announcement id, meet id, event),
+    // so tapping the banner opens that item rather than just its tab.
+    data: {tab: String(n.tab || 'home'), type: String(n.type || ''), ref: String(n.ref || '')},
+    apns: {payload: {aps: {...(loud ? {sound: 'default'} : {}), badge: 1}}},
+    android: {notification: {...(loud ? {sound: 'default'} : {}), channelId: 'scotswim'}},
+  };
+}
+
+module.exports = {audience, allowsPush, lockScreenText, pushMessage};

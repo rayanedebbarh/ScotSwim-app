@@ -68,7 +68,7 @@ service cloud.firestore {
       // be changed from the app — only the fields it keeps up to date.
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['pushTokens', 'notifSeenAt', 'notifPrefs']);
+             .hasOnly(['pushTokens', 'notifSeenAt', 'notifPrefs', 'weight']);
       // Lets "Delete my account" clear the profile as well as the login.
       // Without it the login is still destroyed, but the profile is left
       // orphaned behind.
@@ -102,6 +102,17 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if isSelf(rosterId);
       allow delete: if false;
+    }
+
+    // Bio, stats and profile photo, shown to the team on the roster. Listed
+    // as a collection so every screen has everyone's photo. Weight is not
+    // here: it stays on the athlete's own private account.
+    match /profiles/{rosterId} {
+      allow read: if isMember();
+      allow create, update: if isSelf(rosterId)
+        && request.resource.data.keys().hasOnly(['bio', 'stats', 'photo', 'updatedAt'])
+        && !('weight' in request.resource.data.get('stats', {}));
+      allow delete: if isSelf(rosterId);
     }
 
     // Logged training entries, and the athlete's own lift ticks, which

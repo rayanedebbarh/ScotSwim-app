@@ -404,7 +404,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
             <div style="flex:1;text-align:center">
               <div style="width:48px;height:48px;border-radius:50%;background:#6B1F33;margin:0 auto;overflow:hidden;border:2px solid rgba(245,233,220,.35);flex:none">
-                <sc-if value="{{ chal.aHasP }}" hint-placeholder-val="{{ true }}"><img src="{{ chal.aPhoto }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ chal.aFrame.objPos }};transform:scale({{ chal.aFrame.scale }})"></sc-if>
+                <sc-if value="{{ chal.aHasP }}" hint-placeholder-val="{{ true }}"><img src="{{ chal.aPhoto }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ chal.aFrame.objPos }};transform-origin:{{ chal.aFrame.objPos }};transform:scale({{ chal.aFrame.scale }})"></sc-if>
                 <sc-if value="{{ chal.aNoP }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:700;font-size:17px;color:#F5E9DC">{{ chal.aIni }}</div></sc-if>
               </div>
               <div style="font-size:12px;font-weight:600;margin-top:5px">{{ chal.aName }}</div>
@@ -413,7 +413,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
             <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:rgba(245,233,220,.5)">VS</div>
             <div style="flex:1;text-align:center">
               <div style="width:48px;height:48px;border-radius:50%;background:#1B7A78;margin:0 auto;overflow:hidden;border:2px solid rgba(245,233,220,.35);flex:none">
-                <sc-if value="{{ chal.bHasP }}" hint-placeholder-val="{{ true }}"><img src="{{ chal.bPhoto }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ chal.bFrame.objPos }};transform:scale({{ chal.bFrame.scale }})"></sc-if>
+                <sc-if value="{{ chal.bHasP }}" hint-placeholder-val="{{ true }}"><img src="{{ chal.bPhoto }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ chal.bFrame.objPos }};transform-origin:{{ chal.bFrame.objPos }};transform:scale({{ chal.bFrame.scale }})"></sc-if>
                 <sc-if value="{{ chal.bNoP }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:700;font-size:17px;color:#F5E9DC">{{ chal.bIni }}</div></sc-if>
               </div>
               <div style="font-size:12px;font-weight:600;margin-top:5px">{{ chal.bName }}</div>
@@ -604,7 +604,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
         </sc-if>
         <sc-for list="{{ improvers }}" as="p" hint-placeholder-count="3">
           <div onClick="{{ p.onTap }}" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(42,18,24,.07);cursor:pointer">
-            <div style="width:38px;height:38px;border-radius:50%;overflow:hidden;background:{{ p.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ p.photoObjPos }};transform:scale({{ p.photoScale }})"></sc-if><sc-if value="{{ p.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:14px">{{ p.ini }}</div></sc-if></div>
+            <div style="width:38px;height:38px;border-radius:50%;overflow:hidden;background:{{ p.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ p.photoObjPos }};transform-origin:{{ p.photoObjPos }};transform:scale({{ p.photoScale }})"></sc-if><sc-if value="{{ p.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:14px">{{ p.ini }}</div></sc-if></div>
             <div style="flex:1">
               <div style="font-weight:600;font-size:14px">{{ p.name }}</div>
               <div style="font-size:11.5px;color:rgba(42,18,24,.55)">{{ p.ev }} · {{ p.pb }}</div>
@@ -775,7 +775,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
           </sc-if>
           <sc-for list="{{ attRows }}" as="a" hint-placeholder-count="5">
             <div onClick="{{ a.onToggle }}" style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(42,18,24,.07);cursor:{{ a.pillCursor }}">
-              <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;background:{{ a.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ a.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ a.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ a.photoObjPos }};transform:scale({{ a.photoScale }})"></sc-if><sc-if value="{{ a.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:12px">{{ a.ini }}</div></sc-if></div>
+              <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;background:{{ a.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ a.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ a.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ a.photoObjPos }};transform-origin:{{ a.photoObjPos }};transform:scale({{ a.photoScale }})"></sc-if><sc-if value="{{ a.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:12px">{{ a.ini }}</div></sc-if></div>
               <div style="flex:1;font-size:13.5px;font-weight:600">{{ a.name }}</div>
               <div style="font-size:11.5px;font-weight:700;letter-spacing:.5px;color:{{ a.pillFg }};background:{{ a.pillBg }};border-width:1.5px;border-style:{{ a.pillBdStyle }};border-color:{{ a.pillBd }};border-radius:999px;padding:5px 12px;flex:none;opacity:{{ a.pillOpacity }}">{{ a.pillLabel }}</div>
             </div>
@@ -794,7 +794,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
           </div>
           <sc-for list="{{ attRows }}" as="a" hint-placeholder-count="5">
             <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(42,18,24,.07)">
-              <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;background:{{ a.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ a.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ a.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ a.photoObjPos }};transform:scale({{ a.photoScale }})"></sc-if><sc-if value="{{ a.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:12px">{{ a.ini }}</div></sc-if></div>
+              <div style="width:34px;height:34px;border-radius:50%;overflow:hidden;background:{{ a.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ a.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ a.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ a.photoObjPos }};transform-origin:{{ a.photoObjPos }};transform:scale({{ a.photoScale }})"></sc-if><sc-if value="{{ a.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:12px">{{ a.ini }}</div></sc-if></div>
               <div style="flex:1;font-size:13.5px;font-weight:600">{{ a.name }}</div>
             </div>
           </sc-for>
@@ -1250,7 +1250,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <sc-for list="{{ rosterList }}" as="p" hint-placeholder-count="10">
             <div onClick="{{ p.onTap }}" style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(42,18,24,.07);cursor:pointer">
               <div style="min-width:20px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:rgba(42,18,24,.4);flex:none">{{ p.rank }}</div>
-              <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:{{ p.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ p.photoObjPos }};transform:scale({{ p.photoScale }})"></sc-if><sc-if value="{{ p.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:16px">{{ p.ini }}</div></sc-if></div>
+              <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:{{ p.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ p.photoObjPos }};transform-origin:{{ p.photoObjPos }};transform:scale({{ p.photoScale }})"></sc-if><sc-if value="{{ p.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:16px">{{ p.ini }}</div></sc-if></div>
               <div style="flex:1;min-width:0">
                 <div style="font-weight:600;font-size:14.5px">{{ p.name }}</div>
                 <div style="font-size:11.5px;color:rgba(42,18,24,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.cls }} · {{ p.pos }}</div>
@@ -1377,7 +1377,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
       <div style="background:#6B1F33;color:#F5E9DC;border-radius:10px;padding:18px;display:flex;align-items:center;gap:14px">
         <div onClick="{{ det.openPhotoSheet }}" style="width:60px;height:60px;border-radius:50%;overflow:hidden;border:2px solid #F5E9DC;background:#2A1218;flex:none;position:relative;cursor:pointer">
           <sc-if value="{{ det.photo }}" hint-placeholder-val="{{ true }}">
-            <img src="{{ det.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ det.photoObjPos }};transform:scale({{ det.photoScale }})">
+            <img src="{{ det.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ det.photoObjPos }};transform-origin:{{ det.photoObjPos }};transform:scale({{ det.photoScale }})">
           </sc-if>
           <sc-if value="{{ det.photoEmpty }}" hint-placeholder-val="{{ false }}">
             <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:20px">{{ det.ini }}</div>
@@ -1417,8 +1417,9 @@ input::placeholder{color:rgba(245,233,220,.5)}
               <div style="font-size:13.5px;margin-top:2px">{{ det.height }}</div>
             </sc-if>
           </div>
+          <sc-if value="{{ det.canEditBio }}" hint-placeholder-val="{{ true }}">
           <div>
-            <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#6B1F33">WEIGHT</div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#6B1F33">WEIGHT · PRIVATE</div>
             <sc-if value="{{ det.statsEditing }}" hint-placeholder-val="{{ false }}">
               <input value="{{ det.weightValue }}" onChange="{{ det.onWeightChange }}" placeholder="e.g. 165 lbs" style="width:100%;margin-top:3px;padding:6px 8px;border:1.5px solid rgba(42,18,24,.2);border-radius:6px;font-family:'Barlow';font-size:13px;outline:none;box-sizing:border-box">
             </sc-if>
@@ -1426,6 +1427,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
               <div style="font-size:13.5px;margin-top:2px">{{ det.weight }}</div>
             </sc-if>
           </div>
+          </sc-if>
           <div>
             <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#6B1F33">YEAR</div>
             <sc-if value="{{ det.statsEditing }}" hint-placeholder-val="{{ false }}">
@@ -1606,11 +1608,11 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(42,18,24,.06)">
             <div style="flex:1">
               <div style="font-size:14px;font-weight:600;color:#2A1218">Practice reminder</div>
-              <div style="font-size:12px;color:rgba(42,18,24,.5);margin-top:2px">How far in advance to alert you</div>
+              <div style="font-size:12px;color:rgba(42,18,24,.5);margin-top:2px">How long before practice. Comes even in quiet hours</div>
             </div>
-            <select style="border:none;background:none;font-size:13px;font-weight:700;color:#1B7A78;cursor:pointer;padding:0;outline:none;font-family:'Barlow Condensed'" onChange="{{ onReminderChange }}">
-              <option value="0" selected="{{ notifReminderMins===0 }}">No reminder</option>
-              <sc-for list="{{ reminderOpts }}" as="ro" hint-placeholder-count="4"><option value="{{ ro.id }}" selected="{{ notifReminderMins===ro.id }}">{{ ro.n }}</option></sc-for>
+            <select style="border:none;background:none;font-size:13px;font-weight:700;color:#1B7A78;cursor:pointer;padding:0;outline:none;font-family:'Barlow Condensed'" value="{{ notifReminderMins }}" onChange="{{ onReminderChange }}">
+              <option value="0">No reminder</option>
+              <sc-for list="{{ reminderOpts }}" as="ro" hint-placeholder-count="4"><option value="{{ ro.id }}">{{ ro.n }}</option></sc-for>
             </select>
           </div>
 
@@ -1641,8 +1643,8 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <!-- Vibrate -->
           <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(42,18,24,.06)">
             <div style="flex:1">
-              <div style="font-size:14px;font-weight:600;color:#2A1218">Vibrate</div>
-              <div style="font-size:12px;color:rgba(42,18,24,.5);margin-top:2px">Haptic feedback with alerts</div>
+              <div style="font-size:14px;font-weight:600;color:#2A1218">Sound and vibration</div>
+              <div style="font-size:12px;color:rgba(42,18,24,.5);margin-top:2px">Off means alerts arrive silently</div>
             </div>
             <div onClick="{{ toggleNotifVibrate }}" style="width:46px;height:27px;border-radius:14px;background:{{ notifVibBg }};position:relative;cursor:pointer;flex:none;transition:background .2s">
               <div style="position:absolute;top:3px;left:{{ notifVibDot }};width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s"></div>
@@ -1650,21 +1652,12 @@ input::placeholder{color:rgba(245,233,220,.5)}
           </div>
 
           <!-- Delivery method -->
-          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(42,18,24,.06)">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;">
             <div style="flex:1">
               <div style="font-size:14px;font-weight:600;color:#2A1218">Delivery method</div>
               <div style="font-size:12px;color:rgba(42,18,24,.5);margin-top:2px">Push sends phone alerts; in-app only badges the app</div>
             </div>
             <button onClick="{{ toggleDelivery }}" style="border:1.5px solid rgba(42,18,24,.18);background:none;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#2A1218;cursor:pointer;white-space:nowrap">{{ deliveryLabel }}</button>
-          </div>
-
-          <!-- Attendance summary -->
-          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
-            <div style="flex:1">
-              <div style="font-size:14px;font-weight:600;color:#2A1218">Attendance summary</div>
-              <div style="font-size:12px;color:rgba(42,18,24,.5);margin-top:2px">One grouped alert per save vs. individual</div>
-            </div>
-            <button onClick="{{ toggleSummary }}" style="border:1.5px solid rgba(42,18,24,.18);background:none;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#2A1218;cursor:pointer;white-space:nowrap">{{ summaryLabel }}</button>
           </div>
 
         </div>
@@ -1782,8 +1775,8 @@ input::placeholder{color:rgba(245,233,220,.5)}
         <!-- Vibrate -->
         <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(42,18,24,.06)">
           <div style="flex:1">
-            <div style="font-size:14px;font-weight:600;color:#2A1218">Vibrate</div>
-            <div style="font-size:12px;color:rgba(42,18,24,.5);margin-top:2px">Haptic feedback with notifications</div>
+            <div style="font-size:14px;font-weight:600;color:#2A1218">Sound and vibration</div>
+            <div style="font-size:12px;color:rgba(42,18,24,.5);margin-top:2px">Off means alerts arrive silently</div>
           </div>
           <div onClick="{{ toggleNotifVibrate }}" style="width:46px;height:27px;border-radius:14px;background:{{ notifVibBg }};position:relative;cursor:pointer;flex:none;transition:background .2s">
             <div style="position:absolute;top:3px;left:{{ notifVibDot }};width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s"></div>
@@ -2036,7 +2029,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:15px;letter-spacing:1.5px;color:#6B1F33">MEN'S DIVING</div>
         <sc-for list="{{ diversM }}" as="p" hint-placeholder-count="1">
           <div onClick="{{ p.onTap }}" style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(42,18,24,.07);cursor:pointer">
-            <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:{{ p.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ p.photoObjPos }};transform:scale({{ p.photoScale }})"></sc-if><sc-if value="{{ p.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:16px">{{ p.ini }}</div></sc-if></div>
+            <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:{{ p.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ p.photoObjPos }};transform-origin:{{ p.photoObjPos }};transform:scale({{ p.photoScale }})"></sc-if><sc-if value="{{ p.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:16px">{{ p.ini }}</div></sc-if></div>
             <div style="flex:1"><div style="font-weight:600;font-size:14.5px">{{ p.name }}</div><div style="font-size:11.5px;color:rgba(42,18,24,.55)">{{ p.cls }} · {{ p.home }}</div></div>
             <div style="text-align:right;font-variant-numeric:tabular-nums">
               <div style="font-size:12.5px;font-weight:700;color:#6B1F33">1M · {{ p.dv1 }}</div>
@@ -2049,7 +2042,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
         <div style="font-family:'Barlow Condensed';font-weight:800;font-size:15px;letter-spacing:1.5px;color:#6B1F33">WOMEN'S DIVING</div>
         <sc-for list="{{ diversW }}" as="p" hint-placeholder-count="2">
           <div onClick="{{ p.onTap }}" style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(42,18,24,.07);cursor:pointer">
-            <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:{{ p.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ p.photoObjPos }};transform:scale({{ p.photoScale }})"></sc-if><sc-if value="{{ p.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:16px">{{ p.ini }}</div></sc-if></div>
+            <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:{{ p.avc }};color:#F5E9DC;flex:none"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ p.photoObjPos }};transform-origin:{{ p.photoObjPos }};transform:scale({{ p.photoScale }})"></sc-if><sc-if value="{{ p.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:16px">{{ p.ini }}</div></sc-if></div>
             <div style="flex:1"><div style="font-weight:600;font-size:14.5px">{{ p.name }}</div><div style="font-size:11.5px;color:rgba(42,18,24,.55)">{{ p.cls }} · {{ p.home }}</div></div>
             <div style="text-align:right;font-variant-numeric:tabular-nums">
               <div style="font-size:12.5px;font-weight:700;color:#6B1F33">1M · {{ p.dv1 }}</div>
@@ -2077,7 +2070,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
       </div>
       <div style="background:#fff;border:1px solid rgba(42,18,24,.07);border-radius:8px;padding:16px 18px">
         <div style="display:flex;align-items:center;gap:12px">
-          <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:#6B1F33;color:#F5E9DC;flex:none"><sc-if value="{{ goalDet.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ goalDet.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ goalDet.photoObjPos }};transform:scale({{ goalDet.photoScale }})"></sc-if><sc-if value="{{ goalDet.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:16px">{{ goalDet.ini }}</div></sc-if></div>
+          <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;background:#6B1F33;color:#F5E9DC;flex:none"><sc-if value="{{ goalDet.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ goalDet.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ goalDet.photoObjPos }};transform-origin:{{ goalDet.photoObjPos }};transform:scale({{ goalDet.photoScale }})"></sc-if><sc-if value="{{ goalDet.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:16px">{{ goalDet.ini }}</div></sc-if></div>
           <div style="flex:1"><div style="font-weight:700;font-size:15px">{{ goalDet.name }}</div><div style="font-size:11.5px;color:rgba(42,18,24,.55)">{{ goalDet.cls }} · {{ goalDet.pos }}</div></div>
           <button onClick="{{ goalDet.onView }}" style="border:1px solid #1B7A78;background:none;color:#1B7A78;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;cursor:pointer">PROFILE</button>
         </div>
@@ -2242,7 +2235,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
     <div onClick="{{ closeSel }}" style="flex:1"></div>
     <div style="background:#F2EDE5;border-radius:20px 20px 0 0;max-height:86%;overflow-y:auto;animation:fadeUp .3s ease">
       <div style="background:#6B1F33;color:#F5E9DC;padding:16px 20px;border-radius:20px 20px 0 0;display:flex;align-items:center;gap:14px;position:sticky;top:0">
-        <div style="width:50px;height:50px;border-radius:50%;border:2px solid #F5E9DC;overflow:hidden;flex:none;background:#2A1218"><sc-if value="{{ selDet.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ selDet.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ selDet.photoObjPos }};transform:scale({{ selDet.photoScale }})"></sc-if><sc-if value="{{ selDet.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:18px">{{ selDet.ini }}</div></sc-if></div>
+        <div style="width:50px;height:50px;border-radius:50%;border:2px solid #F5E9DC;overflow:hidden;flex:none;background:#2A1218"><sc-if value="{{ selDet.photo }}" hint-placeholder-val="{{ true }}"><img src="{{ selDet.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ selDet.photoObjPos }};transform-origin:{{ selDet.photoObjPos }};transform:scale({{ selDet.photoScale }})"></sc-if><sc-if value="{{ selDet.photoEmpty }}" hint-placeholder-val="{{ false }}"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:18px">{{ selDet.ini }}</div></sc-if></div>
         <div style="flex:1">
           <div style="font-family:'Barlow Condensed';font-weight:800;font-size:24px;line-height:1">{{ selDet.name }}</div>
           <div style="font-size:12px;color:rgba(245,233,220,.8);margin-top:2px">{{ selDet.cls }} · {{ selDet.pos }} · {{ selDet.home }}</div>
@@ -2278,8 +2271,9 @@ input::placeholder{color:rgba(245,233,220,.5)}
                 <div style="font-size:13.5px;margin-top:2px">{{ selDet.height }}</div>
               </sc-if>
             </div>
+            <sc-if value="{{ selDet.canEditBio }}" hint-placeholder-val="{{ true }}">
             <div>
-              <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#6B1F33">WEIGHT</div>
+              <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#6B1F33">WEIGHT · PRIVATE</div>
               <sc-if value="{{ selDet.statsEditing }}" hint-placeholder-val="{{ false }}">
                 <input value="{{ selDet.weightValue }}" onChange="{{ selDet.onWeightChange }}" placeholder="e.g. 165 lbs" style="width:100%;margin-top:3px;padding:6px 8px;border:1.5px solid rgba(42,18,24,.2);border-radius:6px;font-family:'Barlow';font-size:13px;outline:none;box-sizing:border-box">
               </sc-if>
@@ -2287,6 +2281,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
                 <div style="font-size:13.5px;margin-top:2px">{{ selDet.weight }}</div>
               </sc-if>
             </div>
+            </sc-if>
             <div>
               <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#6B1F33">YEAR</div>
               <sc-if value="{{ selDet.statsEditing }}" hint-placeholder-val="{{ false }}">
@@ -2774,7 +2769,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
       <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:6px 0 4px">
         <div style="width:150px;height:150px;border-radius:50%;overflow:hidden;border:3px solid #F5E9DC;background:#2A1218;box-shadow:0 2px 10px rgba(0,0,0,.2)">
           <sc-if value="{{ det.photo }}" hint-placeholder-val="{{ true }}">
-            <img src="{{ det.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ det.photoObjPos }};transform:scale({{ det.photoScale }})">
+            <img src="{{ det.photo }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ det.photoObjPos }};transform-origin:{{ det.photoObjPos }};transform:scale({{ det.photoScale }})">
           </sc-if>
           <sc-if value="{{ det.photoEmpty }}" hint-placeholder-val="{{ false }}">
             <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:44px">{{ det.ini }}</div>
@@ -2791,7 +2786,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
       <div style="display:flex;align-items:center;justify-content:center;gap:22px;padding:6px 0 4px">
         <div onPointerDown="{{ det.onPhotoPanStart }}" onPointerMove="{{ det.onPhotoPanMove }}" onPointerUp="{{ det.onPhotoPanEnd }}" onPointerLeave="{{ det.onPhotoPanEnd }}" style="width:220px;height:220px;border-radius:50%;overflow:hidden;border:3px solid #F5E9DC;background:#2A1218;touch-action:none;cursor:grab;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.2)">
           <sc-if value="{{ det.photo }}" hint-placeholder-val="{{ true }}">
-            <img src="{{ det.photo }}" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ det.photoObjPos }};pointer-events:none;transform:scale({{ det.photoScale }})">
+            <img src="{{ det.photo }}" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;object-position:{{ det.photoObjPos }};pointer-events:none;transform-origin:{{ det.photoObjPos }};transform:scale({{ det.photoScale }})">
           </sc-if>
           <sc-if value="{{ det.photoEmpty }}" hint-placeholder-val="{{ false }}">
             <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed';font-weight:800;color:#F5E9DC;font-size:60px;pointer-events:none">{{ det.ini }}</div>
@@ -2835,7 +2830,7 @@ class Component extends DCLogic {
       rosterDraft:{name:'',cls:'',pos:'',home:'',gender:'M'},
       attView:'swim',liftLogsLoading:false,liftLogsLoaded:false,liftWeekKey:null,attStatusPickerOpen:false,attSavedFlash:false,doneDays:{},dayStatus:{},attEditSnap:null,trainEditSnap:null,
       notifAttendance:true,notifTraining:true,notifAnnouncements:true,notifMilestones:true,
-      notifLockScreen:true,notifVibrate:true,notifDelivery:'push',notifSummary:'grouped',
+      notifLockScreen:true,notifVibrate:true,notifDelivery:'push',
       notifReminderMins:30,notifQuietStart:'22:00',notifQuietEnd:'06:00',
       notifPausedUntil:0,showSnoozeSheet:false,
       pdfImport:null,pdfImportResults:[],pdfImportSkipped:[],pdfImportMeetLabel:'',pdfImportProgress:0,
@@ -3293,8 +3288,8 @@ class Component extends DCLogic {
   syncSelfGoalsToCloud(rosterId){
     if(!this.fbReady||!rosterId)return;
     if(!this._selfGoalTimers)this._selfGoalTimers={};
-    clearTimeout(this._selfGoalTimers[rosterId]);
-    this._selfGoalTimers[rosterId]=setTimeout(()=>{
+    this.clearLater(this._selfGoalTimers[rosterId]);
+    this._selfGoalTimers[rosterId]=this.later(()=>{
       this.db.collection('myEvents').doc(rosterId)
         .set({selfGoals:this.selfGoalsFor(rosterId)},{merge:true})
         .catch(()=>this.toastMsg('Goal NOT saved — check your connection'));
@@ -3408,8 +3403,8 @@ class Component extends DCLogic {
   syncGoalDeltaToCloud(rosterId){
     if(!this.fbReady||!rosterId)return;
     if(!this._goalDeltaTimers)this._goalDeltaTimers={};
-    clearTimeout(this._goalDeltaTimers[rosterId]);
-    this._goalDeltaTimers[rosterId]=setTimeout(()=>{
+    this.clearLater(this._goalDeltaTimers[rosterId]);
+    this._goalDeltaTimers[rosterId]=this.later(()=>{
       this.db.collection('goalWorkouts').doc(rosterId)
         .set({goalDelta:this.goalDeltaFor(rosterId)},{merge:true})
         .catch(()=>this.toastMsg('Goal NOT saved — check your connection'));
@@ -3442,8 +3437,8 @@ class Component extends DCLogic {
   syncCoachGoalOrderToCloud(rosterId){
     if(!this.fbReady||!rosterId)return;
     if(!this._coachGoalOrderTimers)this._coachGoalOrderTimers={};
-    clearTimeout(this._coachGoalOrderTimers[rosterId]);
-    this._coachGoalOrderTimers[rosterId]=setTimeout(()=>{
+    this.clearLater(this._coachGoalOrderTimers[rosterId]);
+    this._coachGoalOrderTimers[rosterId]=this.later(()=>{
       this.db.collection('myEvents').doc(rosterId)
         .set({coachGoalOrder:(this.state.coachGoalOrder||{})[rosterId]||[]},{merge:true})
         .catch(()=>this.toastMsg('Order NOT saved — check your connection'));
@@ -3452,13 +3447,28 @@ class Component extends DCLogic {
   syncSelfOrderToCloud(rosterId){
     if(!this.fbReady||!rosterId)return;
     if(!this._selfOrderTimers)this._selfOrderTimers={};
-    clearTimeout(this._selfOrderTimers[rosterId]);
-    this._selfOrderTimers[rosterId]=setTimeout(()=>{
+    this.clearLater(this._selfOrderTimers[rosterId]);
+    this._selfOrderTimers[rosterId]=this.later(()=>{
       this.db.collection('myEvents').doc(rosterId)
         .set({selfOrder:(this.state.selfOrder||{})[rosterId]||[]},{merge:true})
         .catch(()=>this.toastMsg('Order NOT saved — check your connection'));
     },600);
   }
+  // A save that waits for a pause in typing. Kept in a list so closing the
+  // app or signing out sends whatever is still waiting instead of losing it.
+  later(fn,ms){
+    if(!this._pending)this._pending=new Map();
+    const id=setTimeout(()=>{this._pending.delete(id);fn();},ms);
+    this._pending.set(id,fn);
+    return id;
+  }
+  clearLater(id){clearTimeout(id);if(this._pending)this._pending.delete(id);}
+  flushPending(){
+    const waiting=[...(this._pending||[])];
+    waiting.forEach(([id])=>this.clearLater(id));
+    waiting.forEach(([,fn])=>fn());
+  }
+  notSaved(what){this.toastMsg(what+' NOT saved. Check your connection.',4000);}
   // ms: how long it stays up. Short confirmations use the default; a
   // message someone has to actually read ("that was deleted") passes more.
   toastMsg(m,ms){this.setState({toast:m});clearTimeout(this._tt);this._tt=setTimeout(()=>this.setState({toast:''}),ms||2200)}
@@ -3785,7 +3795,11 @@ class Component extends DCLogic {
       this._photoSnapshot=this.state.myPhotos[s.id];
       this.setState({photoSheet:'preview'});
     };
-    const closePhotoSheet=()=>this.setState({photoSheet:null});
+    // Dragging and zooming only touch this phone; Save is what sends it.
+    const closePhotoSheet=()=>{
+      this.setState({photoSheet:null});
+      if(this.state.myPhotos[s.id]!==this._photoSnapshot)this.syncProfile('photo');
+    };
     const cancelPhotoSheet=()=>{
       const myPhotos={...this.state.myPhotos};
       if(this._photoSnapshot===undefined)delete myPhotos[s.id];
@@ -3808,15 +3822,21 @@ class Component extends DCLogic {
     const FRAME_PX=220;
     const onPhotoPanStart=e=>{
       try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
-      this._panStart={x:e.clientX,y:e.clientY,ox:photoX,oy:photoY};
+      // How far the photo overhangs the circle each way is all there is to
+      // move, and object-position + transform-origin map 0-100% onto
+      // exactly that, so dividing by it keeps the photo under the finger.
+      const img=e.currentTarget.querySelector('img');
+      const nw=(img&&img.naturalWidth)||1,nh=(img&&img.naturalHeight)||1;
+      const over=side=>FRAME_PX*(side/Math.min(nw,nh))*photoScale-FRAME_PX;
+      this._panStart={x:e.clientX,y:e.clientY,ox:photoX,oy:photoY,rx:over(nw),ry:over(nh)};
     };
     const onPhotoPanMove=e=>{
       if(!this._panStart)return;
       // Inverted: object-position's x/y move the crop window, which is
       // the opposite of how the visible photo should track the finger
       // (drag down should make the photo follow down, not the window).
-      const dx=(e.clientX-this._panStart.x)/FRAME_PX*100;
-      const dy=(e.clientY-this._panStart.y)/FRAME_PX*100;
+      const dx=this._panStart.rx<1?0:(e.clientX-this._panStart.x)/this._panStart.rx*100;
+      const dy=this._panStart.ry<1?0:(e.clientY-this._panStart.y)/this._panStart.ry*100;
       setMyPhoto({x:clampPan(this._panStart.ox-dx),y:clampPan(this._panStart.oy-dy)});
     };
     const onPhotoPanEnd=()=>{this._panStart=null;};
@@ -4033,12 +4053,89 @@ class Component extends DCLogic {
       hasData:rows.length>0,noData:rows.length===0,events,
       mine,hasMine:this.state.role==='athlete'&&mine.length>0};
   }
-  saveBios(bios){try{localStorage.setItem('scotswim.bios',JSON.stringify(bios))}catch(e){}}
-  saveStats(stats){try{localStorage.setItem('scotswim.stats',JSON.stringify(stats))}catch(e){}}
+  // An athlete's bio, stats and photo live in profiles/{roster id}, so they
+  // survive a new phone and teammates see them. Weight is the exception: it
+  // goes on the private account, for that athlete only. This phone keeps a
+  // copy of its own athlete's too, to draw before the network answers.
+  PROFILE_CACHE={bios:'scotswim.bios',stats:'scotswim.stats',myPhotos:'scotswim.myPhotos'};
+  cacheProfile(key,map){
+    const me=this.state.userId;if(!me)return;
+    try{
+      const k=this.PROFILE_CACHE[key],own=JSON.parse(localStorage.getItem(k)||'null')||{};
+      if(map[me]===undefined)delete own[me];else own[me]=map[me];
+      localStorage.setItem(k,JSON.stringify(own));
+    }catch(e){}
+  }
+  cachedProfile(rosterId){
+    const out={};
+    Object.keys(this.PROFILE_CACHE).forEach(key=>{
+      let own=null;try{own=JSON.parse(localStorage.getItem(this.PROFILE_CACHE[key])||'null');}catch(e){}
+      out[key]=own&&own[rosterId]!==undefined?{[rosterId]:own[rosterId]}:{};
+    });
+    return out;
+  }
+  // `parts`: which of bio, stats and photo changed. Marked on the phone
+  // until the server has it, so a save cut short is sent next time.
+  syncProfile(...parts){
+    const me=this.state.userId,u=this.state.authUser;
+    if(!this.fbReady||!me||!u)return;
+    const todo=this._profileTodo=this._profileTodo||new Set();
+    parts.forEach(p=>todo.add(p));
+    const mark='scotswim.profileUnsaved.'+me;
+    try{localStorage.setItem(mark,[...todo].join());}catch(e){}
+    this.clearLater(this._profileTimer);
+    this._profileTimer=this.later(()=>{
+      const st=this.state,{weight,...stats}=st.stats[me]||{},doc={updatedAt:Date.now()};
+      const sent=[...todo];todo.clear();
+      if(sent.includes('bio'))doc.bio=st.bios[me]||'';
+      if(sent.includes('stats'))doc.stats=stats;
+      if(sent.includes('photo'))doc.photo=st.myPhotos[me]||null;
+      const writes=[this.db.collection('profiles').doc(me).set(doc,{merge:true})];
+      if(sent.includes('stats'))writes.push(this.db.collection('users').doc(u.uid).set({weight:weight||''},{merge:true}));
+      this._profileSending=(this._profileSending||0)+1;
+      Promise.all(writes)
+        .then(()=>{if(!todo.size)try{localStorage.removeItem(mark);}catch(e){}})
+        .catch(()=>this.notSaved('Profile'))
+        .then(()=>{this._profileSending--;});
+    },700);
+  }
+  startProfilesSync(){
+    if(!this.fbReady)return;
+    this.stopProfilesSync();
+    const me=this.state.userId,athlete=this.state.role==='athlete';
+    let first=true;
+    this._profilesUnsub=this.db.collection('profiles').onSnapshot(snap=>{
+      const bios={...this.state.bios},stats={...this.state.stats},myPhotos={...this.state.myPhotos};
+      // Mine isn't overwritten while I'm changing it.
+      let unsaved='';try{unsaved=localStorage.getItem('scotswim.profileUnsaved.'+me)||'';}catch(e){}
+      const busy=!!(this.state.photoSheet||this.state.bioEdit||this.state.statsEdit||unsaved||this._profileSending);
+      let mine=false;
+      snap.forEach(d=>{
+        const p=d.data()||{};
+        if(d.id===me){mine=true;if(busy)return;}
+        if(p.bio!==undefined)bios[d.id]=p.bio;
+        if(p.stats){const w=(stats[d.id]||{}).weight;stats[d.id]=w?{...p.stats,weight:w}:p.stats;}
+        if(p.photo)myPhotos[d.id]=p.photo;else if(p.photo===null)delete myPhotos[d.id];
+      });
+      this.setState({bios,stats,myPhotos});
+      if(mine&&!busy){this.cacheProfile('bios',bios);this.cacheProfile('stats',stats);this.cacheProfile('myPhotos',myPhotos);}
+      if(first&&athlete&&!snap.metadata.fromCache){
+        first=false;
+        // Saved on this phone before profiles had a home on the server, or
+        // left unsent last time.
+        const had=[bios[me]&&'bio',stats[me]&&Object.keys(stats[me]).length&&'stats',myPhotos[me]&&'photo'].filter(Boolean);
+        const send=mine?unsaved.split(',').filter(Boolean):had;
+        if(send.length)this.syncProfile(...send);
+      }
+    },()=>{});
+  }
+  stopProfilesSync(){if(this._profilesUnsub){this._profilesUnsub();this._profilesUnsub=null;}}
+  saveBios(bios){this.cacheProfile('bios',bios);this.syncProfile('bio');}
+  saveStats(stats){this.cacheProfile('stats',stats);this.syncProfile('stats');}
   saveMyEvents(myEvents){try{localStorage.setItem('scotswim.myEventEntries',JSON.stringify(myEvents))}catch(e){}}
   saveTrainingLog(trainingLog){try{localStorage.setItem('scotswim.trainingLog',JSON.stringify(trainingLog))}catch(e){}}
   saveGoalWorkouts(goalWorkouts){try{localStorage.setItem('scotswim.goalWorkouts',JSON.stringify(goalWorkouts))}catch(e){}}
-  saveMyPhotos(myPhotos){try{localStorage.setItem('scotswim.myPhotos',JSON.stringify(myPhotos))}catch(e){}}
+  saveMyPhotos(myPhotos){this.cacheProfile('myPhotos',myPhotos);}
   // Downscale + re-encode an uploaded photo through a canvas so a phone
   // camera shot (several MB) doesn't blow up localStorage — 320px is
   // plenty for an avatar shown at 60px with room to zoom. Callers that
@@ -4057,8 +4154,10 @@ class Component extends DCLogic {
         canvas.getContext('2d').drawImage(img,0,0,w,h);
         cb(canvas.toDataURL('image/jpeg',quality||0.85));
       };
+      img.onerror=()=>this.toastMsg("Couldn't open that photo. Try another one.",4000);
       img.src=reader.result;
     };
+    reader.onerror=()=>this.toastMsg("Couldn't open that photo. Try another one.",4000);
     reader.readAsDataURL(file);
   }
   // ---- meet lineups -------------------------------------------------
@@ -4547,8 +4646,8 @@ class Component extends DCLogic {
   syncRosterToCloud(rosterEdits){
     const failed=msg=>{this.setState({rosterErr:msg});this.toastMsg('Roster change NOT saved');};
     if(!this.fbReady){failed('Not connected, so this change hasn’t been saved. It will be lost when you sign out.');return;}
-    clearTimeout(this._rosterSaveTimer);
-    this._rosterSaveTimer=setTimeout(()=>{
+    this.clearLater(this._rosterSaveTimer);
+    this._rosterSaveTimer=this.later(()=>{
       this.db.collection('roster').doc('main')
         .set({removed:rosterEdits.removed||[],added:rosterEdits.added||[],updatedAt:Date.now()})
         .then(()=>{if(this.state.rosterErr)this.setState({rosterErr:''});})
@@ -4644,6 +4743,7 @@ class Component extends DCLogic {
     setTimeout(()=>this.setState({attSavedFlash:false}),2000);
   }
   setDayStatus(day,status){
+    if((this.state.dayStatus[day]||'normal')===status){this.setState({attStatusPickerOpen:false});return;}
     const dayStatus={...this.state.dayStatus};
     if(status==='normal')delete dayStatus[day];else dayStatus[day]=status;
     this.setState({dayStatus,attStatusPickerOpen:false});
@@ -4652,6 +4752,12 @@ class Component extends DCLogic {
     const marks=this.state.attendance[day]||{};
     this.db.collection('attendance').doc(day)
       .set({marks,dayStatus:status==='normal'?null:status,updatedAt:Date.now()},{merge:true})
+      .then(()=>{
+        if(day<this.ymd(new Date()))return;
+        const on=new Date(day+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+        this.pushNotification({type:'practice',target:'team',tab:'train',ref:day,
+          msg:'Practice on '+on+(status==='normal'?' is back on':' is '+status)});
+      })
       .catch(()=>this.toastMsg('Status NOT saved — check your connection'));
   }
   // Writes just the one day that changed, debounced per day, so two
@@ -4663,9 +4769,9 @@ class Component extends DCLogic {
     if(!this.fbReady)return;
     if(!this._attSaveTimers)this._attSaveTimers={};
     if(!this._attPendingWrite)this._attPendingWrite={};
-    clearTimeout(this._attSaveTimers[day]);
+    this.clearLater(this._attSaveTimers[day]);
     this._attPendingWrite[day]=true;
-    this._attSaveTimers[day]=setTimeout(()=>{
+    this._attSaveTimers[day]=this.later(()=>{
       this._attSaveTimers[day]=null;
       this.db.collection('attendance').doc(day).set({marks:dayRec,updatedAt:Date.now()},{merge:true})
         .then(()=>{if(this._attPendingWrite)delete this._attPendingWrite[day];})
@@ -5127,6 +5233,9 @@ class Component extends DCLogic {
     this._onOrient=()=>setTimeout(()=>this.captureSafeInsets(true),300);
     window.addEventListener('resize',this._onResize);
     window.addEventListener('orientationchange',this._onOrient);
+    // Swiping the app away gives no other warning.
+    this._onHide=()=>{if(document.visibilityState==='hidden')this.flushPending();else this.checkPracticeReminder();};
+    document.addEventListener('visibilitychange',this._onHide);
     // Tells the Capgo OTA updater (native app only) this bundle loaded
     // successfully — skipping this call makes it assume the update failed
     // and roll back to the previous version on next launch. window.Capacitor
@@ -5141,7 +5250,7 @@ class Component extends DCLogic {
     if(this.fbReady)this.auth.onAuthStateChanged(user=>this.onAuthChange(user));
     else this.setState({authChecking:false});
   }
-  componentWillUnmount(){clearInterval(this._ct);clearTimeout(this._tt);clearTimeout(this._satT);this.clearAuthWatchdog();clearTimeout(this._othersFlush);window.removeEventListener('resize',this._onResize);window.removeEventListener('orientationchange',this._onOrient);this.stopMyEventsSync();this.stopTrainingLogSync();this.stopGoalWorkoutsSync();this.stopTeamContentSync();this.stopNotificationsSync();this.stopLineupsSync();}
+  componentWillUnmount(){clearInterval(this._ct);clearTimeout(this._tt);clearTimeout(this._satT);this.clearAuthWatchdog();clearTimeout(this._othersFlush);window.removeEventListener('resize',this._onResize);document.removeEventListener('visibilitychange',this._onHide);window.removeEventListener('orientationchange',this._onOrient);this.stopMyEventsSync();this.stopTrainingLogSync();this.stopGoalWorkoutsSync();this.stopTeamContentSync();this.stopNotificationsSync();this.stopLineupsSync();this.stopProfilesSync();}
   // Firestore lookup for a not-yet-used invite (by its unguessable token —
   // the doc's own id is the capability, security rules only allow a get
   // by exact id, never listing the collection). inviteInfo stays
@@ -5240,19 +5349,14 @@ class Component extends DCLogic {
   }
   signOutEverything(){
     this.stopMyEventsSync();this.stopTrainingLogSync();this.stopGoalWorkoutsSync();
-    this.stopTeamContentSync();this.stopNotificationsSync();this.stopLineupsSync();
+    this.stopTeamContentSync();this.stopNotificationsSync();this.stopLineupsSync();this.stopProfilesSync();
     if(this._meetResultsUnsub){this._meetResultsUnsub();this._meetResultsUnsub=null;}
     this._meetResultsStore={};
-    // Cancel all pending debounced writes so they don't fire after sign-out
-    // under the departing user's credentials.
-    clearTimeout(this._rosterSaveTimer);this._rosterSaveTimer=null;
-    clearTimeout(this._schedSaveTimer);this._schedSaveTimer=null;
-    if(this._attSaveTimers){Object.keys(this._attSaveTimers).forEach(k=>{clearTimeout(this._attSaveTimers[k]);});this._attSaveTimers={};}
-    if(this._trainSaveTimers){Object.keys(this._trainSaveTimers).forEach(k=>{clearTimeout(this._trainSaveTimers[k]);});this._trainSaveTimers={};}
-    if(this._myEventsSaveTimers){Object.keys(this._myEventsSaveTimers).forEach(k=>{clearTimeout(this._myEventsSaveTimers[k]);});this._myEventsSaveTimers={};}
-    if(this._trainingLogSaveTimers){Object.keys(this._trainingLogSaveTimers).forEach(k=>{clearTimeout(this._trainingLogSaveTimers[k]);});this._trainingLogSaveTimers={};}
-    if(this._goalWorkoutsSaveTimers){Object.keys(this._goalWorkoutsSaveTimers).forEach(k=>{clearTimeout(this._goalWorkoutsSaveTimers[k]);});this._goalWorkoutsSaveTimers={};}
-
+    // Anything typed in the last moment is still waiting to be sent. Send it
+    // now, while it can still go out as the person who typed it.
+    this.flushPending();
+    const written=this.fbReady&&this.db.waitForPendingWrites
+      ?Promise.race([this.db.waitForPendingWrites().catch(()=>{}),new Promise(r=>setTimeout(r,2500))]):null;
     // Started before the state reset below: it reads the signed-in user
     // synchronously, and signOut waits for it to finish.
     const tokenCleared=this.clearPushToken();
@@ -5270,7 +5374,7 @@ class Component extends DCLogic {
       try{localStorage.removeItem('scotswim.notifPrefs.v1');}catch(e){}
     }
     this._signOutPending=this.fbReady
-      ? Promise.resolve(tokenCleared).catch(()=>{})
+      ? Promise.all([written,Promise.resolve(tokenCleared).catch(()=>{})])
           .then(()=>this.auth.signOut()).catch(()=>{})
           .then(()=>{this._signOutPending=null;})
       : null;
@@ -5279,7 +5383,7 @@ class Component extends DCLogic {
   onAuthChange(user){
     if(this.state.screen==='invite')return;
     const epoch=(this._authEpoch=(this._authEpoch||0)+1);
-    if(!user){this.clearAuthWatchdog();this.stopMyEventsSync();this.stopTrainingLogSync();this.stopGoalWorkoutsSync();this.stopTeamContentSync();this.stopNotificationsSync();this.stopLineupsSync();if(this._meetResultsUnsub){this._meetResultsUnsub();this._meetResultsUnsub=null;}this._meetResultsStore={};this.setState(this.SIGNED_OUT_STATE());return;}
+    if(!user){this.clearAuthWatchdog();this.stopMyEventsSync();this.stopTrainingLogSync();this.stopGoalWorkoutsSync();this.stopTeamContentSync();this.stopNotificationsSync();this.stopLineupsSync();this.stopProfilesSync();if(this._meetResultsUnsub){this._meetResultsUnsub();this._meetResultsUnsub=null;}this._meetResultsStore={};this.setState(this.SIGNED_OUT_STATE());return;}
     this.loadProfile(user).then(doc=>{
       // A profile read is several round trips with retries. If another
       // auth event happened while it was in flight — a sign-out, or a
@@ -5308,10 +5412,10 @@ class Component extends DCLogic {
       // SIGNED_OUT_STATE zeros these out, which caused a flash of 0 → real.
       let cachedGoals={};
       try{const g=JSON.parse(localStorage.getItem('scotswim.goals')||'null');if(g){cachedGoals=g;}}catch(e){}
-      let cachedMyPhotos={};
-      try{const p=JSON.parse(localStorage.getItem('scotswim.myPhotos')||'null');if(p){cachedMyPhotos=p;}}catch(e){}
+      const cached=this.cachedProfile(profile.rosterId);
+      if(profile.weight)cached.stats[profile.rosterId]={...cached.stats[profile.rosterId],weight:profile.weight};
       this.setState({authUser:user,authChecking:false,authBusy:false,screen:'app',role:profile.role,userId:profile.rosterId,tab:'home',sel:null,menuOpen:false,notifOpen:false,notifSeenAt:seen,goalSeg,teamSeg,attSeg,
-        myPhotos:cachedMyPhotos,
+        ...cached,
         ...(cachedGoals.goalDelta?{goalDelta:cachedGoals.goalDelta}:{}),
         ...(cachedGoals.selfGoals?{selfGoals:cachedGoals.selfGoals}:{}),
         ...(cachedGoals.selfOrder?{selfOrder:cachedGoals.selfOrder}:{}),
@@ -5324,7 +5428,7 @@ class Component extends DCLogic {
         this.syncNotifPrefs(profile.notifPrefs);
         if(profile.role==='athlete'){this.startMyEventsSync(profile.rosterId);this.startTrainingLogSync(profile.rosterId);this.startGoalWorkoutsSync(profile.rosterId);}
         this.startTeamContentSync();this.startNotificationsSync();this.startLineupsSync();this.setupPush();
-        this.startMeetResultsSync();
+        this.startMeetResultsSync();this.startProfilesSync();
       },0);
     }).catch(err=>{
       // Signed in, but their profile couldn't be read — leaving the auth
@@ -5483,8 +5587,8 @@ class Component extends DCLogic {
   announceGoalSoon(rosterId,athleteName,eventName){
     if(!this._goalNotifTimers)this._goalNotifTimers={};
     const key=rosterId+'|'+eventName;
-    clearTimeout(this._goalNotifTimers[key]);
-    this._goalNotifTimers[key]=setTimeout(()=>{
+    this.clearLater(this._goalNotifTimers[key]);
+    this._goalNotifTimers[key]=this.later(()=>{
       delete this._goalNotifTimers[key];
       this.pushNotification({type:'goal',target:rosterId,tab:'goals',ref:eventName,
         msg:this.coachDisplayName()+' set a new goal for you in '+eventName});
@@ -5833,7 +5937,7 @@ class Component extends DCLogic {
   // Every notification setting, with what it is before anyone changes it.
   NOTIF_DEFAULTS(){
     return {notifAttendance:true,notifTraining:true,notifAnnouncements:true,notifMilestones:true,
-      notifLockScreen:true,notifVibrate:true,notifDelivery:'push',notifSummary:'grouped',
+      notifLockScreen:true,notifVibrate:true,notifDelivery:'push',
       notifReminderMins:30,notifQuietStart:'22:00',notifQuietEnd:'06:00',notifPausedUntil:0};
   }
   // Settings live on the account as well as the phone: the push is sent by
@@ -5843,7 +5947,7 @@ class Component extends DCLogic {
     const u=this.state.authUser;
     if(!this.fbReady||!u)return Promise.resolve();
     let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
-    return this.db.collection('users').doc(u.uid).set({notifPrefs:{...prefs,tz}},{merge:true})
+    return this.db.collection('users').doc(u.uid).set({notifPrefs:{...prefs,tz,practiceTag:this.practiceTag()}},{merge:true})
       .then(()=>{this._notifPrefsSaved=true;});
   }
   // At sign-in the account's settings win. An account with none yet takes
@@ -5869,32 +5973,23 @@ class Component extends DCLogic {
     const reminderMins=this.state.notifReminderMins??30;
     if(!reminderMins)return;
     if(this.state.notifPausedUntil>Date.now())return;
-    const qs=this.state.notifQuietStart||'22:00';const qe=this.state.notifQuietEnd||'06:00';
-    const _n=new Date();const _nm=_n.getHours()*60+_n.getMinutes();
-    const _qsm=parseInt(qs)*60+parseInt(qs.split(':')[1]);const _qem=parseInt(qe)*60+parseInt(qe.split(':')[1]);
-    if(_qsm>_qem?(_nm>=_qsm||_nm<_qem):(_nm>=_qsm&&_nm<_qem))return;
-    const now=new Date();
-    const dayNames=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-    const dayName=dayNames[now.getDay()];
-    const sessions=this.weekDataFor(this.mondayKey(now)).days[dayName]||[];
-    const poolSessions=sessions.filter(s=>s.tag==='POOL');
-    for(const s of poolSessions){
-      const m=s.t&&s.t.match(/(\d+):(\d+)\s*(AM|PM)/i);
-      if(!m)continue;
-      let h=parseInt(m[1],10);
-      const min=parseInt(m[2],10);
-      const ap=m[3].toUpperCase();
-      if(ap==='PM'&&h!==12)h+=12;
-      if(ap==='AM'&&h===12)h=0;
-      const practiceMs=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,min,0,0).getTime();
-      const diffMin=(practiceMs-Date.now())/60000;
-      if(diffMin>0&&diffMin<=reminderMins){
-        const key=dayName+'-'+h+'-'+min;
-        if(this._lastPracticeRemind===key)continue;
-        this._lastPracticeRemind=key;
-        this.toastMsg('Practice in ~'+Math.round(diffMin)+' min',4000);
-      }
-    }
+    // Quiet hours don't apply: someone who asks to be told 30 minutes before
+    // a 6 AM practice means 5:30.
+    const now=new Date(),date=this.ymd(now);
+    if(this.state.dayStatus[date])return; // canceled or postponed
+    const sessions=this.weekDataFor(this.mondayKey(now)).days[this.DAYS[(now.getDay()+6)%7]]||[];
+    ScotSwimCore.practiceStarts(sessions,this.practiceTag()).forEach(start=>{
+      const wait=start-(now.getHours()*60+now.getMinutes()+now.getSeconds()/60);
+      const key=date+'-'+start;
+      if(wait<=0||wait>reminderMins||this._lastPracticeRemind===key)return;
+      this._lastPracticeRemind=key;
+      this.toastMsg('Practice in ~'+Math.round(wait)+' min',4000);
+    });
+  }
+  // Which sessions on the training plan are this person's practice.
+  practiceTag(){
+    const s=this.byId[this.state.userId];
+    return this.state.role==='dcoach'||(s&&s.diver)?'DIVE':'POOL';
   }
   stopNotificationsSync(){
     if(this._notifUnsub){this._notifUnsub();this._notifUnsub=null;}
@@ -5918,13 +6013,12 @@ class Component extends DCLogic {
     const st=this.state;
     const me=st.userId;
     const forCoaches=this.isCoachRole();
-    if(st.notifPausedUntil>Date.now())return[];
     return (st.notifications||[])
       .filter(n=>{
         if(n.author===me)return false;
         if(!(n.target==='team'||n.target===me||(n.target==='coaches'&&forCoaches)))return false;
         if((n.type==='attendance'||n.type==='absence')&&st.notifAttendance===false)return false;
-        if(n.type==='schedule'&&st.notifTraining===false)return false;
+        if((n.type==='schedule'||n.type==='practice')&&st.notifTraining===false)return false;
         if(n.type==='announcement'&&st.notifAnnouncements===false)return false;
         if((n.type==='pb'||n.type==='goalHit')&&st.notifMilestones===false)return false;
         return true;
@@ -6105,9 +6199,9 @@ class Component extends DCLogic {
   syncTrainingToCloud(weekKey,days,notes){
     if(!this.fbReady)return;
     if(!this._trainSaveTimers)this._trainSaveTimers={};
-    clearTimeout(this._trainSaveTimers[weekKey]);
-    this._trainSaveTimers[weekKey]=setTimeout(()=>{
-      this.db.collection('training').doc(weekKey).set({days,notes}).catch(()=>{});
+    this.clearLater(this._trainSaveTimers[weekKey]);
+    this._trainSaveTimers[weekKey]=this.later(()=>{
+      this.db.collection('training').doc(weekKey).set({days,notes}).catch(()=>this.notSaved('Training plan'));
     },700);
   }
   // Reverts all unsaved train-schedule edits to the state captured when editing
@@ -6116,7 +6210,7 @@ class Component extends DCLogic {
   cancelTrainEdit(){
     const snap=this.state.trainEditSnap;
     if(!snap)return;
-    if(this._trainSaveTimers){Object.keys(this._trainSaveTimers).forEach(k=>{clearTimeout(this._trainSaveTimers[k]);delete this._trainSaveTimers[k];});}
+    if(this._trainSaveTimers){Object.keys(this._trainSaveTimers).forEach(k=>{this.clearLater(this._trainSaveTimers[k]);delete this._trainSaveTimers[k];});}
     const trainWeeks={...this.state.trainWeeks,...snap.weeks};
     this.setState({trainWeeks,trainEditing:false,trainEditSnap:null});
     if(this.fbReady){
@@ -6211,9 +6305,9 @@ class Component extends DCLogic {
   // from getting hit on every keystroke.
   syncScheduleToCloud(items){
     if(!this.fbReady)return;
-    clearTimeout(this._schedSaveTimer);
-    this._schedSaveTimer=setTimeout(()=>{
-      this.db.collection('schedule').doc('meets').set({items}).catch(()=>{});
+    this.clearLater(this._schedSaveTimer);
+    this._schedSaveTimer=this.later(()=>{
+      this.db.collection('schedule').doc('meets').set({items}).catch(()=>this.notSaved('Meet schedule'));
     },700);
   }
   // Opens/closes the "new sheet" compose panel for one category (POOL/
@@ -6303,16 +6397,17 @@ class Component extends DCLogic {
         Object.entries(entries).forEach(([k,v])=>{upd['entries.'+k]=v;});
         deletedIds.forEach(id=>{upd['entries.'+id]=FV.delete();});
         ref.update(upd).catch(err=>{
-          if(err&&err.code==='not-found')ref.set({entries},{merge:true}).catch(()=>{});
+          if(err&&err.code==='not-found')ref.set({entries},{merge:true}).catch(()=>this.notSaved('Your time'));
+          else this.notSaved('Your time');
         });
       }else{
-        ref.set({entries},{merge:true}).catch(()=>{});
+        ref.set({entries},{merge:true}).catch(()=>this.notSaved('Your time'));
       }
     };
-    clearTimeout(this._myEventsSaveTimers[rosterId]);
+    this.clearLater(this._myEventsSaveTimers[rosterId]);
     // Skip the debounce for deletions so they reach Firestore right away.
     if(deletedIds.length)doWrite();
-    else this._myEventsSaveTimers[rosterId]=setTimeout(doWrite,700);
+    else this._myEventsSaveTimers[rosterId]=this.later(doWrite,700);
   }
   // One-time fetch for viewing someone ELSE's training log, e.g. from the
   // Team tab — same cached-per-session pattern as fetchOthersMyEvents.
@@ -6351,15 +6446,16 @@ class Component extends DCLogic {
         Object.entries(entries).forEach(([k,v])=>{upd['entries.'+k]=v;});
         deletedIds.forEach(id=>{upd['entries.'+id]=FV.delete();});
         ref.update(upd).catch(err=>{
-          if(err&&err.code==='not-found')ref.set({entries},{merge:true}).catch(()=>{});
+          if(err&&err.code==='not-found')ref.set({entries},{merge:true}).catch(()=>this.notSaved('Training entry'));
+          else this.notSaved('Training entry');
         });
       }else{
-        ref.set({entries},{merge:true}).catch(()=>{});
+        ref.set({entries},{merge:true}).catch(()=>this.notSaved('Training entry'));
       }
     };
-    clearTimeout(this._trainingLogSaveTimers[rosterId]);
+    this.clearLater(this._trainingLogSaveTimers[rosterId]);
     if(deletedIds.length)doWrite();
-    else this._trainingLogSaveTimers[rosterId]=setTimeout(doWrite,700);
+    else this._trainingLogSaveTimers[rosterId]=this.later(doWrite,700);
   }
   // One-time fetch for a coach viewing/editing one athlete's prescribed
   // workouts from the Goals tab — same cached-per-session pattern as
@@ -6385,9 +6481,9 @@ class Component extends DCLogic {
   syncGoalWorkoutsToCloud(rosterId,workouts){
     if(!this.fbReady)return;
     if(!this._goalWorkoutsSaveTimers)this._goalWorkoutsSaveTimers={};
-    clearTimeout(this._goalWorkoutsSaveTimers[rosterId]);
-    this._goalWorkoutsSaveTimers[rosterId]=setTimeout(()=>{
-      this.db.collection('goalWorkouts').doc(rosterId).set({workouts},{merge:true}).catch(()=>{});
+    this.clearLater(this._goalWorkoutsSaveTimers[rosterId]);
+    this._goalWorkoutsSaveTimers[rosterId]=this.later(()=>{
+      this.db.collection('goalWorkouts').doc(rosterId).set({workouts},{merge:true}).catch(()=>this.notSaved('Workout'));
     },700);
   }
   // Immediate (non-debounced) write, returning the Firestore promise so a
@@ -6395,7 +6491,7 @@ class Component extends DCLogic {
   // optimistically.
   flushGoalWorkoutsToCloud(rosterId,workouts){
     if(!this.fbReady)return Promise.reject(new Error('offline'));
-    if(this._goalWorkoutsSaveTimers)clearTimeout(this._goalWorkoutsSaveTimers[rosterId]);
+    if(this._goalWorkoutsSaveTimers)this.clearLater(this._goalWorkoutsSaveTimers[rosterId]);
     return this.db.collection('goalWorkouts').doc(rosterId).set({workouts},{merge:true});
   }
   authErrMsg(...a){return ScotSwimCore.authErrMsg(...a);}
@@ -6435,11 +6531,15 @@ class Component extends DCLogic {
       // since no future account is issued this uid. Add
       //   allow delete: if request.auth != null && request.auth.uid == uid;
       // to the users rule and this cleans up the profile too.
+      // Photo, bio and stats are the person's own, not the team's record.
+      // Coaches have no profile document, and this is then a no-op.
+      .then(()=>{this.stopProfilesSync();return this.state.userId&&this.state.role==='athlete'
+        ?this.db.collection('profiles').doc(this.state.userId).delete().catch(()=>null):null;})
       .then(()=>this.db.collection('users').doc(user.uid).delete().catch(()=>null))
       .then(()=>this.clearPushToken().catch(()=>{}))
       .then(()=>user.delete())
       .then(()=>{
-        this.stopMyEventsSync();this.stopTrainingLogSync();this.stopGoalWorkoutsSync();this.stopTeamContentSync();this.stopNotificationsSync();this.stopLineupsSync();
+        this.stopMyEventsSync();this.stopTrainingLogSync();this.stopGoalWorkoutsSync();this.stopTeamContentSync();this.stopNotificationsSync();this.stopLineupsSync();this.stopProfilesSync();
         this.setState({...this.SIGNED_OUT_STATE(),showDeletePanel:false,deletePassword:'',deleteBusy:false,authMsg:'Your account has been deleted.'});
       })
       .catch(err=>this.setState({deleteBusy:false,deleteErr:this.authErrMsg(err)}));
@@ -6569,7 +6669,7 @@ class Component extends DCLogic {
             this.startTeamContentSync();this.startNotificationsSync();this.startLineupsSync();this.setupPush();
             this.startMeetResultsSync();
             // Next tick, once the signed-in user has landed in state.
-            setTimeout(()=>this.syncNotifPrefs(null),0);
+            setTimeout(()=>{this.syncNotifPrefs(null);this.startProfilesSync();},0);
             // this.state.userId hasn't caught up to the setState above yet
             // (it's still async), so the roster id is passed explicitly
             // rather than read off state.
@@ -6940,10 +7040,11 @@ class Component extends DCLogic {
     const qsMin=parseInt(quietStart.split(':')[0],10)*60+parseInt(quietStart.split(':')[1],10);
     const qeMin=parseInt(quietEnd.split(':')[0],10)*60+parseInt(quietEnd.split(':')[1],10);
     const inQuietHours=qsMin>qeMin?(nowMin>=qsMin||nowMin<qeMin):(nowMin>=qsMin&&nowMin<qeMin);
-    const unread=inQuietHours?0:myNotifs.filter(n=>n.createdAt>seenAt).length;
+    const unread=inQuietHours||st.notifPausedUntil>Date.now()?0:myNotifs.filter(n=>n.createdAt>seenAt).length;
     const notifLook={
       announcement:{icon:'\ud83d\udce3',iconBg:'#6B1F33',cta:'Read it'},
       schedule:{icon:'\ud83d\udcc5',iconBg:'#1B7A78',cta:'See the schedule'},
+      practice:{icon:'\ud83d\udcc5',iconBg:'#1B7A78',cta:'See the week'},
       goal:{icon:'\ud83c\udfaf',iconBg:'#2A1218',cta:'See your goal'},
       lineup:{icon:'\ud83d\udccb',iconBg:'#1B7A78',cta:'See the lineup'},
       pb:{icon:'\ud83c\udfc6',iconBg:'#1B7A78',cta:'See their progress'},
@@ -7023,8 +7124,6 @@ class Component extends DCLogic {
     const reminderOpts=[{id:15,n:'15 min'},{id:30,n:'30 min'},{id:60,n:'1 hour'},{id:120,n:'2 hours'}];
     const notifDelivery=st.notifDelivery||'push';
     const deliveryLabel=notifDelivery==='inapp'?'In-app only':'Push + in-app';
-    const notifSummary=st.notifSummary||'grouped';
-    const summaryLabel=notifSummary==='individual'?'Individual':notifSummary==='off'?'Off':'Grouped';
     const notifSettingsVals={
       vNotifSettings:isApp&&!isCoach&&tab==='notifSettings',
       vNotifSettingsCoach:isApp&&isCoach&&tab==='notifSettings',
@@ -7066,8 +7165,6 @@ class Component extends DCLogic {
       reminderLabel,reminderOpts,notifReminderMins,
       deliveryLabel,notifDelivery,
       toggleDelivery:()=>this.saveNotifPref('notifDelivery',notifDelivery==='push'?'inapp':'push'),
-      summaryLabel,notifSummary,
-      toggleSummary:()=>this.saveNotifPref('notifSummary',notifSummary==='grouped'?'individual':'grouped'),
       notifQuietStart:st.notifQuietStart||'22:00',
       notifQuietEnd:st.notifQuietEnd||'06:00',
       quietLabel:(st.notifQuietStart||'22:00')+' – '+(st.notifQuietEnd||'06:00'),
