@@ -1,0 +1,16 @@
+New in this version:
+
+• Meet results — when a coach uploads the results, you get a notification. Tap it to see your times.
+
+• Home shows only the meets still to come.
+
+• Quiet hours, pause and mute now work when your phone is locked. Set them under Notifications settings. Anything that arrives during quiet hours or a pause is waiting in the app.
+
+• Coaches now get phone alerts for new personal bests, goals reached and absences.
+
+Fixes:
+
+• Practice reminders now appear while the app is open, and follow your coach's schedule changes
+• "No reminder" now turns practice reminders off
+• Notification settings now follow your account to any phone
+• Stronger protection for team data and accounts
