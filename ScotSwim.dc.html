@@ -2928,9 +2928,7 @@ class Component extends DCLogic {
     try{
       const savedPrefs=JSON.parse(localStorage.getItem('scotswim.notifPrefs.v1')||'null');
       if(savedPrefs){
-        const keys=['notifAttendance','notifTraining','notifAnnouncements','notifMilestones',
-          'notifLockScreen','notifVibrate','notifDelivery','notifSummary',
-          'notifReminderMins','notifQuietStart','notifQuietEnd','notifPausedUntil'];
+        const keys=Object.keys(this.NOTIF_DEFAULTS());
         keys.forEach(k=>{if(savedPrefs[k]!==undefined)this.state[k]=savedPrefs[k];});
       }
     }catch(e){}
@@ -5260,6 +5258,13 @@ class Component extends DCLogic {
     // when those overlap.
     this._authEpoch=(this._authEpoch||0)+1;
     this.setState(this.SIGNED_OUT_STATE());
+    // Safe on the account, so the next person on this phone starts fresh
+    // instead of inheriting someone else's mutes.
+    if(this._notifPrefsSaved){
+      this._notifPrefsSaved=false;
+      this.setState(this.NOTIF_DEFAULTS());
+      try{localStorage.removeItem('scotswim.notifPrefs.v1');}catch(e){}
+    }
     this._signOutPending=this.fbReady
       ? Promise.resolve(tokenCleared).catch(()=>{})
           .then(()=>this.auth.signOut()).catch(()=>{})
@@ -5312,6 +5317,7 @@ class Component extends DCLogic {
       // of those sets state again — doing it inline meant the app was
       // re-rendered that many times before anything appeared on screen.
       setTimeout(()=>{
+        this.syncNotifPrefs(profile.notifPrefs);
         if(profile.role==='athlete'){this.startMyEventsSync(profile.rosterId);this.startTrainingLogSync(profile.rosterId);this.startGoalWorkoutsSync(profile.rosterId);}
         this.startTeamContentSync();this.startNotificationsSync();this.startLineupsSync();this.setupPush();
         this.startMeetResultsSync();
@@ -5820,8 +5826,35 @@ class Component extends DCLogic {
         }
       },()=>{});
   }
+  // Every notification setting, with what it is before anyone changes it.
+  NOTIF_DEFAULTS(){
+    return {notifAttendance:true,notifTraining:true,notifAnnouncements:true,notifMilestones:true,
+      notifLockScreen:true,notifVibrate:true,notifDelivery:'push',notifSummary:'grouped',
+      notifReminderMins:30,notifQuietStart:'22:00',notifQuietEnd:'06:00',notifPausedUntil:0};
+  }
+  // Settings live on the account as well as the phone: the push is sent by
+  // a server, which can only respect a mute it can see. The time zone goes
+  // with them so quiet hours mean this person's night.
+  writeNotifPrefs(prefs){
+    const u=this.state.authUser;
+    if(!this.fbReady||!u)return Promise.resolve();
+    let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+    return this.db.collection('users').doc(u.uid).set({notifPrefs:{...prefs,tz}},{merge:true})
+      .then(()=>{this._notifPrefsSaved=true;});
+  }
+  // At sign-in the account's settings win. An account with none yet takes
+  // up what this phone was already set to.
+  syncNotifPrefs(saved){
+    this._notifPrefsSaved=!!saved;
+    const now={};
+    Object.keys(this.NOTIF_DEFAULTS()).forEach(k=>{now[k]=saved&&saved[k]!==undefined?saved[k]:this.state[k];});
+    this.setState(now);
+    try{localStorage.setItem('scotswim.notifPrefs.v1',JSON.stringify(now));}catch(e){}
+    this.writeNotifPrefs(now).catch(()=>{});
+  }
   saveNotifPref(k,v){
     this.setState({[k]:v});
+    this.writeNotifPrefs({[k]:v}).catch(()=>this.toastMsg('Setting NOT saved — check your connection'));
     try{
       const stored=JSON.parse(localStorage.getItem('scotswim.notifPrefs.v1')||'{}');
       stored[k]=v;
@@ -5829,7 +5862,7 @@ class Component extends DCLogic {
     }catch(e){}
   }
   checkPracticeReminder(){
-    const reminderMins=this.state.notifReminderMins||30;
+    const reminderMins=this.state.notifReminderMins??30;
     if(!reminderMins)return;
     if(this.state.notifPausedUntil>Date.now())return;
     const qs=this.state.notifQuietStart||'22:00';const qe=this.state.notifQuietEnd||'06:00';
@@ -5839,7 +5872,7 @@ class Component extends DCLogic {
     const now=new Date();
     const dayNames=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
     const dayName=dayNames[now.getDay()];
-    const sessions=(this.WEEK_TEMPLATE&&this.WEEK_TEMPLATE[dayName])||[];
+    const sessions=this.weekDataFor(this.mondayKey(now)).days[dayName]||[];
     const poolSessions=sessions.filter(s=>s.tag==='POOL');
     for(const s of poolSessions){
       const m=s.t&&s.t.match(/(\d+):(\d+)\s*(AM|PM)/i);
@@ -5855,8 +5888,7 @@ class Component extends DCLogic {
         const key=dayName+'-'+h+'-'+min;
         if(this._lastPracticeRemind===key)continue;
         this._lastPracticeRemind=key;
-        this.setState({toastMsg:'Practice in ~'+Math.round(diffMin)+' min'});
-        setTimeout(()=>this.setState({toastMsg:null}),4000);
+        this.toastMsg('Practice in ~'+Math.round(diffMin)+' min',4000);
       }
     }
   }
@@ -5887,7 +5919,7 @@ class Component extends DCLogic {
       .filter(n=>{
         if(n.author===me)return false;
         if(!(n.target==='team'||n.target===me||(n.target==='coaches'&&forCoaches)))return false;
-        if(n.type==='attendance'&&st.notifAttendance===false)return false;
+        if((n.type==='attendance'||n.type==='absence')&&st.notifAttendance===false)return false;
         if(n.type==='schedule'&&st.notifTraining===false)return false;
         if(n.type==='announcement'&&st.notifAnnouncements===false)return false;
         if((n.type==='pb'||n.type==='goalHit')&&st.notifMilestones===false)return false;
@@ -6532,6 +6564,8 @@ class Component extends DCLogic {
             if(info.role==='athlete'){this.startMyEventsSync(info.rosterId);this.startTrainingLogSync(info.rosterId);this.startGoalWorkoutsSync(info.rosterId);}
             this.startTeamContentSync();this.startNotificationsSync();this.startLineupsSync();this.setupPush();
             this.startMeetResultsSync();
+            // Next tick, once the signed-in user has landed in state.
+            setTimeout(()=>this.syncNotifPrefs(null),0);
             // this.state.userId hasn't caught up to the setState above yet
             // (it's still async), so the roster id is passed explicitly
             // rather than read off state.
@@ -6980,7 +7014,7 @@ class Component extends DCLogic {
       {label:'Until tomorrow',sub:'Resumes at '+snoozeTom.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),onTap:()=>pauseFor(snoozeTom.getTime()-Date.now())},
       {label:'Turn off indefinitely',sub:'Change anytime in Notifications settings',onTap:pauseIndefinitely},
     ];
-    const notifReminderMins=st.notifReminderMins||30;
+    const notifReminderMins=st.notifReminderMins??30;
     const reminderLabel=notifReminderMins>=60?(notifReminderMins/60)+' hr':notifReminderMins+' min';
     const reminderOpts=[{id:15,n:'15 min'},{id:30,n:'30 min'},{id:60,n:'1 hour'},{id:120,n:'2 hours'}];
     const notifDelivery=st.notifDelivery||'push';

@@ -1,4 +1,4 @@
-// Sends a push notification when a coach creates a notifications document.
+// Sends a push notification when a notifications document is created.
 //
 // This runs on a server because it has to: the credential that sends push
 // can't ship inside the app, or anyone who unzipped the app could message
@@ -13,19 +13,10 @@ const {onDocumentCreated} = require('firebase-functions/v2/firestore');
 const {initializeApp} = require('firebase-admin/app');
 const {getFirestore, FieldValue} = require('firebase-admin/firestore');
 const {getMessaging} = require('firebase-admin/messaging');
+const {audience, allowsPush, lockScreenText} = require('./deliver.js');
 
 initializeApp();
 const db = getFirestore();
-
-// What shows in bold on the lock screen. The document's own msg is the
-// line underneath it.
-const TITLES = {
-  announcement: 'Team announcement',
-  schedule: 'Meet schedule updated',
-  goal: 'New goal for you',
-  lineup: 'Meet lineup posted',
-  results: 'Meet results are in',
-};
 
 exports.sendTeamNotification = onDocumentCreated(
   {document: 'notifications/{notificationId}', region: 'us-central1'},
@@ -33,12 +24,9 @@ exports.sendTeamNotification = onDocumentCreated(
     const n = event.data && event.data.data();
     if (!n || !n.msg) return;
 
-    // 'team' goes to everyone; anything else is a roster id and goes to
-    // that one athlete.
     let query = db.collection('users');
-    if (n.target && n.target !== 'team') {
-      query = query.where('rosterId', '==', n.target);
-    }
+    const only = audience(n.target);
+    if (only) query = query.where(...only);
     const users = await query.get();
 
     // Every account listing each token. One phone can appear on several
@@ -46,12 +34,12 @@ exports.sendTeamNotification = onDocumentCreated(
     // and the old listing can survive. Taken at face value, that phone
     // then receives every one of those accounts' notifications — a coach
     // got a banner for their own post, with nothing in their bell.
-    const listedBy = new Map(); // token -> [{ref, rosterId}]
+    const listedBy = new Map(); // token -> [{ref, uid, rosterId, prefs}]
     users.forEach((doc) => {
       const u = doc.data() || {};
       (u.pushTokens || []).forEach((t) => {
         if (!listedBy.has(t)) listedBy.set(t, []);
-        listedBy.get(t).push({ref: doc.ref, uid: doc.id, rosterId: u.rosterId});
+        listedBy.get(t).push({ref: doc.ref, uid: doc.id, rosterId: u.rosterId, prefs: u.notifPrefs});
       });
     });
     if (listedBy.size === 0) return;
@@ -62,7 +50,8 @@ exports.sendTeamNotification = onDocumentCreated(
     // account lists it, since otherwise there is no telling whose phone it is.
     const ownerDocs = await db.getAll(
       ...[...listedBy.keys()].map((t) => db.collection('pushTokens').doc(t)));
-    const owners = new Map(); // token -> user doc ref, for the send + cleanup
+    const now = Date.now();
+    const owners = new Map(); // token -> its owner's listing, for the send + cleanup
     const disowned = [];      // listings on accounts that no longer own the phone
     ownerDocs.forEach((snap) => {
       const t = snap.id;
@@ -78,7 +67,9 @@ exports.sendTeamNotification = onDocumentCreated(
       // Nobody needs their phone buzzing about something they just did —
       // and it's the phone's owner that decides whose phone this is.
       if (!owner || (n.author && owner.rosterId === n.author)) return;
-      owners.set(t, owner.ref);
+      // Muted, paused or in quiet hours: it waits in the app's bell.
+      if (!allowsPush(n.type, owner.prefs, now)) return;
+      owners.set(t, owner);
     });
     if (disowned.length) {
       await Promise.all(disowned.map(({ref, t}) =>
@@ -88,16 +79,16 @@ exports.sendTeamNotification = onDocumentCreated(
     const tokens = [...owners.keys()];
     if (tokens.length === 0) return;
 
-    const res = await getMessaging().sendEachForMulticast({
-      tokens,
-      notification: {title: TITLES[n.type] || 'ScotSwim', body: n.msg},
+    const res = await getMessaging().sendEach(tokens.map((token) => ({
+      token,
+      notification: lockScreenText(n, owners.get(token).prefs),
       // Read by the app when the banner is tapped, to open the right screen.
       // ref points at the specific item (announcement id, meet id, event),
       // so tapping the banner opens that item rather than just its tab.
       data: {tab: String(n.tab || 'home'), type: String(n.type || ''), ref: String(n.ref || '')},
       apns: {payload: {aps: {sound: 'default', badge: 1}}},
       android: {notification: {sound: 'default', channelId: 'scotswim'}},
-    });
+    })));
 
     // A token goes stale when someone reinstalls or signs out on a device.
     // Left in place they'd fail on every future send, so they're dropped.
@@ -110,7 +101,7 @@ exports.sendTeamNotification = onDocumentCreated(
       }
     });
     await Promise.all(dead.map((t) =>
-      owners.get(t).set({pushTokens: FieldValue.arrayRemove(t)}, {merge: true})
+      owners.get(t).ref.set({pushTokens: FieldValue.arrayRemove(t)}, {merge: true})
     ));
 
     console.log(
