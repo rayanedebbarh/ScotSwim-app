@@ -65,10 +65,10 @@ service cloud.firestore {
       allow list: if false;
       allow create: if signedIn() && request.auth.uid == uid && spendsInvite();
       // role and rosterId decide what an account may do, so they can never
-      // be changed from the app — only the two fields it keeps up to date.
+      // be changed from the app — only the fields it keeps up to date.
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['pushTokens', 'notifSeenAt']);
+             .hasOnly(['pushTokens', 'notifSeenAt', 'notifPrefs']);
       // Lets "Delete my account" clear the profile as well as the login.
       // Without it the login is still destroyed, but the profile is left
       // orphaned behind.
