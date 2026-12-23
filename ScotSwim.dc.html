@@ -1877,11 +1877,39 @@ input::placeholder{color:rgba(245,233,220,.5)}
       <sc-if value="{{ det.hasSeasonResults }}" hint-placeholder-val="{{ true }}">
         <div style="background:#fff;border:1px solid rgba(42,18,24,.07);border-radius:8px;overflow:hidden">
           <div style="padding:8px 14px 6px;font-size:9.5px;font-weight:700;letter-spacing:2px;color:rgba(42,18,24,.55);border-bottom:1px solid rgba(42,18,24,.06)">SEASON RESULTS</div>
-          <sc-for list="{{ det.seasonResults }}" as="r" hint-placeholder-count="3">
-            <div style="padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(42,18,24,.06)">
-              <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#2A1218">{{ r.evName }}</div>
-              <div style="font-size:9.5px;font-weight:700;letter-spacing:1px;border-radius:4px;padding:2px 7px;color:{{ r.rankColor }};background:{{ r.rankBg }}">{{ r.rankLabel }}</div>
-              <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#2A1218;font-variant-numeric:tabular-nums">{{ r.bestTime }}</div>
+          <div style="display:flex;gap:4px;background:#F2EDE5;border-radius:999px;padding:3px;margin:10px 14px">
+            <sc-for list="{{ det.seasonViews }}" as="v" hint-placeholder-count="2">
+              <button onClick="{{ v.onTap }}" style="flex:1;border:none;border-radius:999px;padding:8px;background:{{ v.bg }};color:{{ v.fg }};font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:1.2px;cursor:pointer">{{ v.n }}</button>
+            </sc-for>
+          </div>
+          <sc-for list="{{ det.seasonGroups }}" as="g" hint-placeholder-count="3">
+            <div style="border-bottom:1px solid rgba(42,18,24,.06)">
+              <div onClick="{{ g.onTap }}" style="padding:11px 14px;display:flex;align-items:center;gap:10px;background:{{ g.bg }};cursor:pointer">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:14px;font-weight:700;color:#2A1218">{{ g.name }}</div>
+                  <div style="font-size:11.5px;color:rgba(42,18,24,.55);margin-top:1px">{{ g.sub }}</div>
+                </div>
+                <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#2A1218;font-variant-numeric:tabular-nums">{{ g.time }}</div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B7A78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transform:rotate({{ g.turn }})"><path d="M5 9l7 7 7-7"></path></svg>
+              </div>
+              <sc-if value="{{ g.open }}" hint-placeholder-val="{{ true }}">
+                <div style="padding:4px 0 6px">
+                  <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
+                    <div style="padding:7px 38px 7px 24px;display:flex;align-items:center;gap:9px">
+                      <div style="flex:1;min-width:0">
+                        <div style="font-size:13px;font-weight:600;color:#2A1218">{{ r.name }}</div>
+                        <sc-if value="{{ r.hasSub }}" hint-placeholder-val="{{ true }}">
+                          <div style="font-size:11.5px;color:rgba(42,18,24,.55);margin-top:1px">{{ r.sub }}</div>
+                        </sc-if>
+                      </div>
+                      <sc-if value="{{ r.best }}" hint-placeholder-val="{{ false }}">
+                        <div style="font-size:9px;font-weight:700;letter-spacing:.8px;border-radius:4px;padding:3px 6px;color:#1B7A78;background:rgba(27,122,120,.1);white-space:nowrap">SEASON BEST</div>
+                      </sc-if>
+                      <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#2A1218;font-variant-numeric:tabular-nums">{{ r.time }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
             </div>
           </sc-for>
           <div style="display:flex;justify-content:space-around;padding:10px 14px 12px">
@@ -2421,11 +2449,39 @@ input::placeholder{color:rgba(245,233,220,.5)}
         <sc-if value="{{ selDet.hasSeasonResults }}" hint-placeholder-val="{{ true }}">
           <div style="background:#fff;border:1px solid rgba(42,18,24,.07);border-radius:8px;overflow:hidden">
             <div style="padding:8px 14px 6px;font-size:9.5px;font-weight:700;letter-spacing:2px;color:rgba(42,18,24,.55);border-bottom:1px solid rgba(42,18,24,.06)">SEASON RESULTS</div>
-            <sc-for list="{{ selDet.seasonResults }}" as="r" hint-placeholder-count="3">
-              <div style="padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(42,18,24,.06)">
-                <div style="flex:1;min-width:0;font-size:13px;font-weight:600;color:#2A1218">{{ r.evName }}</div>
-                <div style="font-size:9.5px;font-weight:700;letter-spacing:1px;border-radius:4px;padding:2px 7px;color:{{ r.rankColor }};background:{{ r.rankBg }}">{{ r.rankLabel }}</div>
-                <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#2A1218;font-variant-numeric:tabular-nums">{{ r.bestTime }}</div>
+            <div style="display:flex;gap:4px;background:#F2EDE5;border-radius:999px;padding:3px;margin:10px 14px">
+              <sc-for list="{{ selDet.seasonViews }}" as="v" hint-placeholder-count="2">
+                <button onClick="{{ v.onTap }}" style="flex:1;border:none;border-radius:999px;padding:8px;background:{{ v.bg }};color:{{ v.fg }};font-family:'Barlow Condensed';font-weight:700;font-size:13px;letter-spacing:1.2px;cursor:pointer">{{ v.n }}</button>
+              </sc-for>
+            </div>
+            <sc-for list="{{ selDet.seasonGroups }}" as="g" hint-placeholder-count="3">
+              <div style="border-bottom:1px solid rgba(42,18,24,.06)">
+                <div onClick="{{ g.onTap }}" style="padding:11px 14px;display:flex;align-items:center;gap:10px;background:{{ g.bg }};cursor:pointer">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;font-weight:700;color:#2A1218">{{ g.name }}</div>
+                    <div style="font-size:11.5px;color:rgba(42,18,24,.55);margin-top:1px">{{ g.sub }}</div>
+                  </div>
+                  <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#2A1218;font-variant-numeric:tabular-nums">{{ g.time }}</div>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1B7A78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transform:rotate({{ g.turn }})"><path d="M5 9l7 7 7-7"></path></svg>
+                </div>
+                <sc-if value="{{ g.open }}" hint-placeholder-val="{{ true }}">
+                  <div style="padding:4px 0 6px">
+                    <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
+                      <div style="padding:7px 38px 7px 24px;display:flex;align-items:center;gap:9px">
+                        <div style="flex:1;min-width:0">
+                          <div style="font-size:13px;font-weight:600;color:#2A1218">{{ r.name }}</div>
+                          <sc-if value="{{ r.hasSub }}" hint-placeholder-val="{{ true }}">
+                            <div style="font-size:11.5px;color:rgba(42,18,24,.55);margin-top:1px">{{ r.sub }}</div>
+                          </sc-if>
+                        </div>
+                        <sc-if value="{{ r.best }}" hint-placeholder-val="{{ false }}">
+                          <div style="font-size:9px;font-weight:700;letter-spacing:.8px;border-radius:4px;padding:3px 6px;color:#1B7A78;background:rgba(27,122,120,.1);white-space:nowrap">SEASON BEST</div>
+                        </sc-if>
+                        <div style="font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#2A1218;font-variant-numeric:tabular-nums">{{ r.time }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
               </div>
             </sc-for>
             <div style="display:flex;justify-content:space-around;padding:10px 14px 12px">
@@ -2817,7 +2873,7 @@ input::placeholder{color:rgba(245,233,220,.5)}
 class Component extends DCLogic {
   constructor(p){
     super(p);
-    this.state={screen:null,role:null,userId:'Rayane Debbarh',tab:'home',uname:'',pass:'',teamSeg:'M',teamView:'roster',attSeg:'M',sel:null,
+    this.state={screen:null,role:null,userId:'Rayane Debbarh',tab:'home',uname:'',pass:'',teamSeg:'M',seasonView:'meet',seasonOpen:{},teamView:'roster',attSeg:'M',sel:null,
       simOpp:'Hope',simMode:'auto',simGender:'M',oppGroup:'MIAA',pickerEv:null,lineup:{},goalSeg:'M',goalSel:null,goalDelta:{},selfGoals:{},selfOrder:{},coachGoalOrder:{},rivalId:null,showAllSelf:false,showAllCoach:false,swimEv:'ALL',swimSort:'date',teamSort:'rand',rivalEv:null,meEvent:null,toast:'',menuOpen:false,bios:{},bioEdit:null,stats:{},statsEdit:null,myEvents:{},attendance:{},myPhotos:{},photoSheet:null,notifications:[],notifSeenAt:0,notifOpen:false,diveTimesEv:'1M',diveTimesDives:'6',lineupMeet:null,
       meetLineups:[],lineupCompose:null,lineupDraft:{pics:[],pdf:null,notes:''},lineupBusy:'',lineupZoom:null,rosterLoaded:false,focusKey:'',
       announcements:[],annPost:'',meetUpdates:[],meetUpdatePost:'',trainWeeks:{},trainEditing:false,trainSeg:'schedule',trainWeekKey:null,
@@ -3950,12 +4006,64 @@ class Component extends DCLogic {
     const ssd=new Date(this.SEASON_FIRST_MONDAY+'T00:00:00');
     const ordLabel=n=>n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
     const _fmtD=dateObj=>{const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return M[dateObj.getMonth()]+' '+dateObj.getDate();};
-    const seasonResults=[];let _distinctEvCount=0;
-    if(hasReal){(primary||[]).forEach(evId=>{const h=s.hist[evId]||[];const dates=(s.dateLogByEv||{})[evId]||[];const isDive=!!(this.evMap[evId]&&this.evMap[evId].dive);const evEntries=[];h.forEach((t,i)=>{const d=dates[i];if(!d||d<ssd)return;evEntries.push({t,d});});if(!evEntries.length)return;_distinctEvCount++;const myBest=evEntries.reduce((b,e)=>(isDive?e.t>b:e.t<b)?e.t:b,isDive?-Infinity:Infinity);const allBests=[];(this.all||[]).forEach(u=>{const uH=(u.hist||{})[evId]||[];const uD=((u.dateLogByEv||{})[evId])||[];let uBest=isDive?-Infinity:Infinity;uH.forEach((t,i)=>{const d=uD[i];if(!d||d<ssd)return;if(isDive?t>uBest:t<uBest)uBest=t;});if(isFinite(uBest))allBests.push(uBest);});allBests.sort((a,b)=>isDive?b-a:a-b);const rank=allBests.indexOf(myBest)+1;evEntries.sort((a,b)=>a.d-b.d);evEntries.forEach(({t,d})=>{const isBest=t===myBest;seasonResults.push({evName:this.evMap[evId].n+' · '+_fmtD(d),bestTime:this.fmtEv(evId,t),rankLabel:isBest&&rank>0?ordLabel(rank):'—',rankColor:isBest&&rank===1?'#a36b00':'#1B7A78',rankBg:isBest&&rank===1?'rgba(163,107,0,.1)':'rgba(27,122,120,.1)',_rank:isBest?rank:0});});});}
+    // Every dated swim this season: official results under their meet, the
+    // athlete's own entries together under "Added by hand".
+    const official=this.getMeetResultEntries(s.id);
+    const swims=Object.values({...ScotSwimCore.dropLoggedTwice(this.state.myEvents[s.id]||{},official),...official}).map(e=>{
+      const ev=this.evMap[e.eventId],date=this.parseEntryDate(e.date),v=this.swimValue(e.time,ev&&ev.dive);
+      return ev&&v&&date&&date>=ssd?{...e,v,date,dive:ev.dive,evName:ev.n}:null;
+    }).filter(Boolean);
+    // Relay legs have their own line but don't count as a season best,
+    // the same as in the chart.
+    const seasonBest={};
+    swims.forEach(x=>{
+      const b=seasonBest[x.eventId];
+      if(!x.relay&&(!b||(x.dive?x.v>b.v:x.v<b.v)))seasonBest[x.eventId]=x;
+    });
+    const seasonRank={};
+    Object.values(seasonBest).forEach(({eventId,dive,v})=>{
+      const better=(this.all||[]).filter(u=>u.id!==s.id&&((u.hist||{})[eventId]||[]).some((t,i)=>{
+        const d=((u.dateLogByEv||{})[eventId]||[])[i];
+        return d&&d>=ssd&&(dive?t>v:t<v);
+      }));
+      seasonRank[eventId]=better.length+1;
+    });
+    const swimsLabel=n=>n+(s.diver?' score':' swim')+(n===1?'':'s');
+    const meetName=id=>{
+      if(!id)return 'Added by hand';
+      const m=(this.state.meetsSchedule||this.sched||[]).find(x=>x.id===id);
+      return (m&&m.n)||String((this._meetResultsStore[id]||{}).meetLabel||'Meet').split(' · ')[0];
+    };
+    const relayLabel=x=>x.relay?(x.relayName||x.evName+' Relay')+' '+x.relay:'';
+    const seasonView=this.state.seasonView==='event'?'event':'meet';
+    const seasonViews=[['meet','BY MEET'],['event','BY EVENT']].map(([id,n])=>({n,
+      bg:seasonView===id?'#6B1F33':'transparent',fg:seasonView===id?'#F5E9DC':'rgba(42,18,24,.6)',
+      onTap:()=>this.setState({seasonView:id})}));
+    const byMeet=seasonView==='meet';
+    const evOrder=this.EV.map(e=>e.id);
+    const seasonGroups=(byMeet?ScotSwimCore.groupSwims(swims,x=>x.meetId||'')
+      :ScotSwimCore.groupSwims(swims,x=>x.eventId).sort((a,b)=>evOrder.indexOf(a.key)-evOrder.indexOf(b.key)))
+    .map((g,i)=>{
+      const openKey=[s.id,seasonView,g.key].join('|'),toggled=this.state.seasonOpen[openKey];
+      const open=toggled===undefined?byMeet&&i===0:toggled;
+      const last=_fmtD(g.swims[0].date),first=_fmtD(g.swims[g.swims.length-1].date),oneDay=first===last;
+      const best=seasonBest[g.key],count=swimsLabel(g.swims.length);
+      const range=oneDay?last:first+' – '+(first.split(' ')[0]===last.split(' ')[0]?last.split(' ')[1]:last);
+      return {name:byMeet?meetName(g.key):g.swims[0].evName,
+        sub:byMeet?range+' · '+count:count+(best?' · '+ordLabel(seasonRank[g.key])+' on the team':''),
+        time:!byMeet&&best?this.fmtEv(g.key,best.v):'',
+        open,turn:open?'180deg':'0deg',bg:open?'rgba(107,31,51,.05)':'transparent',
+        onTap:()=>this.setState({seasonOpen:{...this.state.seasonOpen,[openKey]:!open}}),
+        rows:g.swims.map(x=>{
+          const sub=[byMeet&&oneDay?'':_fmtD(x.date),relayLabel(x)].filter(Boolean).join(' · ');
+          return {name:byMeet?x.evName:meetName(x.meetId),sub,hasSub:!!sub,
+            best:seasonBest[x.eventId]===x,time:this.fmtEv(x.eventId,x.v)};
+        })};
+    });
 
     let selSeasonPbCount=0;
     if(hasReal){(primary||[]).forEach(evId=>{const h=s.hist[evId]||[];const dates=(s.dateLogByEv||{})[evId]||[];const isDive=!!(this.evMap[evId]&&this.evMap[evId].dive);let best=isDive?-Infinity:Infinity;h.forEach((t,i)=>{const isNew=isDive?t>best:t<best;if(!isNew)return;best=t;const d=dates[i];if(d&&d>=ssd)selSeasonPbCount++;});});}
-    const allRanks=seasonResults.map(r=>r._rank).filter(r=>r>0);
+    const allRanks=Object.values(seasonRank);
     const bestRankNum=allRanks.length?Math.min(...allRanks):null;
     return {name:s.name,first:s.name.split(' ')[0].toUpperCase(),ini:s.ini,cls:effCls,pos:effPos,showStrokes:!s.diver,home:effHome,imp:impText,isDiver:s.diver,
       addEventLabel:s.diver?'＋ Add score':'＋ Add time',
@@ -4015,8 +4123,8 @@ class Component extends DCLogic {
       onHeightChange:e=>setStat('height',e.target.value),
       onWeightChange:e=>setStat('weight',e.target.value),
       onHsChange:e=>setStat('hs',e.target.value),
-      seasonResults:(()=>{const relayRows=[];Object.values(this._meetResultsStore||{}).forEach(m=>{(m.results||[]).forEach(r=>{if(!r.relay||r.athleteId!==s.id)return;const e=this.evMap[r.eventId];if(!e)return;const dateObj=this.parseEntryDate(r.date);if(!dateObj||dateObj<ssd)return;const raw=(r.time||'').trim();if(!raw)return;let v;if(e.dive)v=parseFloat(raw);else if(raw.includes(':')){const p=raw.split(':');v=parseInt(p[0],10)*60+parseFloat(p[1]);}else v=parseFloat(raw);if(isNaN(v)||v<=0)return;const rName=r.relayName||(e.n);const rSplit=r.splitName?(' ('+r.splitName+')'):'';relayRows.push({evName:rName+' '+r.relay+rSplit+' · '+_fmtD(dateObj),bestTime:this.fmtEv(r.eventId,v),rankLabel:'—',rankColor:'#1B7A78',rankBg:'rgba(27,122,120,.1)'});});});return[...seasonResults.map(({_rank,...r})=>r),...relayRows];})(),hasSeasonResults:seasonResults.length>0,seasonResultsEmpty:seasonResults.length===0,
-      seasonEvCount:String(_distinctEvCount),seasonPbCount:String(selSeasonPbCount),
+      seasonViews,seasonGroups,hasSeasonResults:swims.length>0,seasonResultsEmpty:swims.length===0,
+      seasonEvCount:String(new Set(swims.map(x=>x.eventId)).size),seasonPbCount:String(selSeasonPbCount),
       bestRankLabel:bestRankNum?ordLabel(bestRankNum):'—',bestRankColor:bestRankNum===1?'#a36b00':'#6B1F33'};
   }
   // Meet-day lineup (heat sheet) for one meet — replaces the paper
@@ -4954,13 +5062,20 @@ class Component extends DCLogic {
   // readable instead of running into its neighbors — every point still
   // gets its complete, real date, just wrapped instead of cut off.
   fmtEntryDateParts(...a){return ScotSwimCore.fmtEntryDateParts(...a);}
+  // "1:05.82" as 65.82 seconds, or a dive score as is. 0 when it isn't one.
+  swimValue(text,dive){
+    const p=(text||'').trim().split(':').map(parseFloat);
+    const v=!dive&&p.length>1?p[0]*60+p[1]:p[0];
+    return v>0?v:0;
+  }
   getMeetResultEntries(athleteId){
     const store=this._meetResultsStore||{};
     const entries={};
     Object.entries(store).forEach(([meetId,m])=>{
       (m.results||[]).forEach((r,i)=>{
         if(r.athleteId===athleteId)
-          entries['mr_'+meetId+'_'+i]={eventId:r.eventId,time:r.time,date:r.date,relay:r.relay||null};
+          entries['mr_'+meetId+'_'+i]={eventId:r.eventId,time:r.time,date:r.date,
+            relay:r.relay||null,relayName:r.relayName||null,meetId};
       });
     });
     return entries;
@@ -4993,12 +5108,7 @@ class Component extends DCLogic {
       const entry=entries[entryId];if(!entry)return;
       if(entry.relay)return; // relay splits shown separately in season results, not in progression chart
       const e=this.evMap[entry.eventId];if(!e)return;
-      const raw=(entry.time||'').trim();if(!raw)return;
-      let v;
-      if(e.dive)v=parseFloat(raw);
-      else if(raw.includes(':')){const parts=raw.split(':');const mi=parseInt(parts[0],10),se=parseFloat(parts[1]);v=(isNaN(mi)||isNaN(se))?NaN:mi*60+se;}
-      else v=parseFloat(raw);
-      if(isNaN(v)||v<=0)return;
+      const v=this.swimValue(entry.time,e.dive);if(!v)return;
       const dateObj=this.parseEntryDate(entry.date);
       (byEvent[entry.eventId]=byEvent[entry.eventId]||[]).push({
         time:Math.round(v*100)/100,dateObj});
