@@ -2,7 +2,9 @@ New in this version:
 
 • Meet results — when a coach uploads the results, you get a notification. Tap it to see your times.
 
-• Season Results are grouped by meet or by event. Tap one to see its times.
+• Season Results are grouped by meet or by event. Tap one to see its times. Personal records are marked PR.
+
+• Clearer progression charts, with every time above its point and every date below it.
 
 • Home shows only the meets still to come.
 
