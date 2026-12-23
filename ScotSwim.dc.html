@@ -2029,14 +2029,14 @@ input::placeholder{color:rgba(245,233,220,.5)}
           <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(42,18,24,.07)">
             <div style="flex:1;min-width:0">
               <div style="font-weight:600;font-size:13.5px">{{ r.ev }}</div>
-              <div style="font-size:11.5px;color:rgba(42,18,24,.55)">{{ r.meet }} · {{ r.season }}</div>
+              <div style="font-size:11.5px;color:rgba(42,18,24,.55)">{{ r.sub }}</div>
             </div>
-            <sc-if value="{{ r.isPB }}" hint-placeholder-val="{{ false }}"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:#F5E9DC;background:#1B7A78;border-radius:3px;padding:3px 6px;flex:none">PB</div></sc-if>
+            <sc-if value="{{ r.isPR }}" hint-placeholder-val="{{ false }}"><div style="font-size:9px;font-weight:800;letter-spacing:1px;color:#F5E9DC;background:#1B7A78;border-radius:3px;padding:3px 6px;flex:none">PR</div></sc-if>
             <div style="font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;color:#6B1F33;min-width:70px;text-align:right">{{ r.time }}</div>
           </div>
         </sc-for>
       </div>
-      <div style="font-size:11px;color:rgba(42,18,24,.45);line-height:1.4">Career history syncs from SwimCloud once linked — this shows your 2025–26 season for now.</div>
+      <div style="font-size:11px;color:rgba(42,18,24,.45);line-height:1.4">{{ swimsNote }}</div>
     </div>
   </sc-if>
 
@@ -3347,7 +3347,7 @@ class Component extends DCLogic {
     this.clearLater(this._selfGoalTimers[rosterId]);
     this._selfGoalTimers[rosterId]=this.later(()=>{
       this.db.collection('myEvents').doc(rosterId)
-        .set({selfGoals:this.selfGoalsFor(rosterId)},{merge:true})
+        .set({selfGoals:this.selfGoalsFor(rosterId)},{mergeFields:['selfGoals']})
         .catch(()=>this.toastMsg('Goal NOT saved — check your connection'));
     },600);
   }
@@ -3462,7 +3462,7 @@ class Component extends DCLogic {
     this.clearLater(this._goalDeltaTimers[rosterId]);
     this._goalDeltaTimers[rosterId]=this.later(()=>{
       this.db.collection('goalWorkouts').doc(rosterId)
-        .set({goalDelta:this.goalDeltaFor(rosterId)},{merge:true})
+        .set({goalDelta:this.goalDeltaFor(rosterId)},{mergeFields:['goalDelta']})
         .catch(()=>this.toastMsg('Goal NOT saved — check your connection'));
     },600);
   }
@@ -4024,12 +4024,7 @@ class Component extends DCLogic {
       seasonRank[eventId]=better.length+1;
     });
     const swimsLabel=n=>n+(s.diver?' score':' swim')+(n===1?'':'s');
-    const meetName=id=>{
-      if(!id)return 'Added by hand';
-      const m=(this.state.meetsSchedule||this.sched||[]).find(x=>x.id===id);
-      return (m&&m.n)||String((this._meetResultsStore[id]||{}).meetLabel||'Meet').split(' · ')[0];
-    };
-    const relayLabel=x=>x.relay?(x.relayName||x.evName+' Relay')+' '+x.relay:'';
+    const meetName=id=>this.swimMeetName(id),relayLabel=x=>this.relayLabel(x);
     const seasonView=this.state.seasonView==='event'?'event':'meet';
     const seasonViews=[['meet','BY MEET'],['event','BY EVENT']].map(([id,n])=>({n,
       bg:seasonView===id?'#6B1F33':'transparent',fg:seasonView===id?'#F5E9DC':'rgba(42,18,24,.6)',
@@ -4801,7 +4796,7 @@ class Component extends DCLogic {
   saveDoneDays(d){try{localStorage.setItem('scotswim.doneDays.v1',JSON.stringify(d))}catch(e){}}
   saveDayStatus(d){try{localStorage.setItem('scotswim.dayStatus.v1',JSON.stringify(d))}catch(e){}}
   setAttDone(day,notifMsg){
-    const doneDays={...this.state.doneDays,[day]:true};
+    const doneDays={...this.state.doneDays,[day]:true},snap=this.state.attEditSnap;
     this.setState({doneDays,attEditSnap:null});this.saveDoneDays(doneDays);
     const lastDash=day.lastIndexOf('-');
     const dateKey=day.slice(0,lastDash);
@@ -4811,21 +4806,22 @@ class Component extends DCLogic {
         .set({doneSegs:{[seg]:true},updatedAt:Date.now()},{merge:true}).catch(()=>{});
     }
     if(notifMsg)this.pushNotification({type:'attendance',target:'coaches',tab:'attendance',ref:day,msg:notifMsg});
-    // Notify each athlete individually about their own recorded status.
-    // Only fires for unexcused/excused — present is the default expectation
-    // and doesn't need a push. Uses the same pushNotification path (coach-
-    // authored, written from the coach's session) with target=athleteId so
-    // myNotifications() routes it to that athlete's bell only.
+    // Tell each athlete about their own mark, once, when the coach taps
+    // Done. Marking itself sends nothing: a tap passes through Unexcused on
+    // its way back to blank. Present is the default and needs no message.
+    // Only this list's athletes are told (men and women are saved
+    // separately), and after an edit only those whose mark changed.
     const dayLabel=new Date(dateKey+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
     const marks=this.state.attendance[dateKey]||{};
-    Object.entries(marks).forEach(([athleteId,status])=>{
-      if(status==='unexcused'){
-        this.pushNotification({type:'attendance',target:athleteId,tab:'home',ref:day,
-          msg:'Your attendance was marked unexcused for practice on '+dayLabel});
-      }else if(status==='excused'){
-        this.pushNotification({type:'attendance',target:athleteId,tab:'home',ref:day,
-          msg:'Your absence was excused for practice on '+dayLabel});
-      }
+    const before=snap&&snap.wasDone&&snap.doneKey===day?snap.marks:null;
+    this.all.filter(s=>s.gender===seg&&s.id in marks).forEach(({id})=>{
+      const now=this.attStateOf(marks[id]);
+      if(before?now===this.attStateOf(before[id]):now==='present')return;
+      if(now==='unexcused')this.pushNotification({type:'absence',target:'coaches',tab:'attendance',ref:id,
+        msg:id+' was marked unexcused for practice on '+dayLabel});
+      this.pushNotification({type:'attendance',target:id,tab:'home',ref:day,
+        msg:now==='excused'?'Your absence was excused for practice on '+dayLabel
+          :'Your attendance was marked '+now+' for practice on '+dayLabel});
     });
   }
   unsetAttDone(day){
@@ -4851,9 +4847,8 @@ class Component extends DCLogic {
     this.setState({dayStatus,attStatusPickerOpen:false});
     this.saveDayStatus(dayStatus);
     if(!this.fbReady)return;
-    const marks=this.state.attendance[day]||{};
     this.db.collection('attendance').doc(day)
-      .set({marks,dayStatus:status==='normal'?null:status,updatedAt:Date.now()},{merge:true})
+      .set({dayStatus:status==='normal'?null:status,updatedAt:Date.now()},{merge:true})
       .then(()=>{
         if(day<this.ymd(new Date()))return;
         const on=new Date(day+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -4867,18 +4862,28 @@ class Component extends DCLogic {
   // _attPendingWrite[day] is set true from the first tap until the Firestore
   // write resolves, so watchAttDoc's snapshot callback skips overwriting local
   // state while the write is in-flight (fixes the tap-revert race condition).
-  syncAttendanceDay(day,dayRec){
+  // Only the athletes who were tapped are written, and a cleared mark is
+  // deleted by name: a merge would otherwise keep it on the server.
+  syncAttendanceDay(day,ids){
     if(!this.fbReady)return;
+    if(!this._attDirty)this._attDirty={};
+    const dirty=this._attDirty[day]=this._attDirty[day]||new Set();
+    ids.forEach(id=>dirty.add(id));
     if(!this._attSaveTimers)this._attSaveTimers={};
     if(!this._attPendingWrite)this._attPendingWrite={};
     this.clearLater(this._attSaveTimers[day]);
     this._attPendingWrite[day]=true;
     this._attSaveTimers[day]=this.later(()=>{
       this._attSaveTimers[day]=null;
-      this.db.collection('attendance').doc(day).set({marks:dayRec,updatedAt:Date.now()},{merge:true})
-        .then(()=>{if(this._attPendingWrite)delete this._attPendingWrite[day];})
+      delete this._attDirty[day];
+      const rec=this.state.attendance[day]||{},marks={};
+      dirty.forEach(id=>{marks[id]=id in rec?rec[id]:window.firebase.firestore.FieldValue.delete();});
+      // A tap made while this was on its way still has to go up.
+      const settled=()=>{if(!this._attDirty[day])delete this._attPendingWrite[day];};
+      this.db.collection('attendance').doc(day).set({marks,updatedAt:Date.now()},{merge:true})
+        .then(settled)
         .catch(()=>{
-          if(this._attPendingWrite)delete this._attPendingWrite[day];
+          settled();
           this.toastMsg('Attendance NOT saved — check your connection');
         });
     },400);
@@ -4888,42 +4893,22 @@ class Component extends DCLogic {
   // so a day where the coach only tapped the few who were out still reads
   // as everyone else having shown up.
   attStateOf(...a){return ScotSwimCore.attStateOf(...a);}
-  setAttendance(day,id,val){
-    // Snapshot on first tap for this day (before any change) so Cancel can
-    // revert to the state before the coach started marking this session.
-    const snap=this.state.attEditSnap;
-    if(!snap||snap.dateKey!==day){
-      this.setState({attEditSnap:{dateKey:day,marks:{...(this.state.attendance[day]||{})},wasDone:false,doneKey:null,seg:null}});
-    }
-    const dayRec={...(this.state.attendance[day]||{})};
-    if(val===null){delete dayRec[id];}else{dayRec[id]=val;}
+  setAttendance(day,id,val){this.editAttendance(day,{[id]:val});}
+  // changes maps athlete to their new mark, null to clear it.
+  editAttendance(day,changes){
+    const marks=this.state.attendance[day]||{},ids=Object.keys(changes);
+    // Snapshot before the first change so Cancel can go back to it, with
+    // the athletes touched since, so it leaves the other coach's marks alone.
+    let snap=this.state.attEditSnap;
+    if(!snap||snap.dateKey!==day)snap={dateKey:day,marks:{...marks},wasDone:false,doneKey:null,seg:null};
+    snap={...snap,touched:[...new Set([...(snap.touched||[]),...ids])]};
+    const dayRec={...marks};
+    ids.forEach(id=>{if(changes[id]===null)delete dayRec[id];else dayRec[id]=changes[id];});
     const attendance={...this.state.attendance,[day]:dayRec};
-    this.setState({attendance});this.saveAttendance(attendance);this.syncAttendanceDay(day,dayRec);
-    // Tells the OTHER coach, not the one who just marked it — pushNotification
-    // already skips a coach's own posts from their own bell (myNotifications
-    // filters out n.author===me). Only firing the moment it becomes
-    // unexcused, not every tap of the cycle, so correcting a mis-tap back
-    // to present right after doesn't also send one.
-    if(val==='unexcused'){
-      const dayLabel=new Date(day+'T00:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-      this.pushNotification({type:'absence',target:'coaches',tab:'attendance',ref:id,
-        msg:id+' was marked unexcused for practice on '+dayLabel});
-      this.pushNotification({type:'attendance',target:id,tab:'home',ref:day,
-        msg:'Your attendance was marked unexcused for practice on '+dayLabel});
-    }
+    this.setState({attendance,attEditSnap:snap});this.saveAttendance(attendance);this.syncAttendanceDay(day,ids);
   }
-  markAllPresent(day,roster){
-    const dayRec={...(this.state.attendance[day]||{})};
-    roster.forEach(s=>{dayRec[s.id]='present';});
-    const attendance={...this.state.attendance,[day]:dayRec};
-    this.setState({attendance});this.saveAttendance(attendance);this.syncAttendanceDay(day,dayRec);
-  }
-  clearAllAttendance(day,roster){
-    const dayRec={...(this.state.attendance[day]||{})};
-    roster.forEach(s=>{delete dayRec[s.id];});
-    const attendance={...this.state.attendance,[day]:dayRec};
-    this.setState({attendance});this.saveAttendance(attendance);this.syncAttendanceDay(day,dayRec);
-  }
+  markAllPresent(day,roster){this.editAttendance(day,Object.fromEntries(roster.map(s=>[s.id,'present'])));}
+  clearAllAttendance(day,roster){this.editAttendance(day,Object.fromEntries(roster.map(s=>[s.id,null])));}
   // Current streak = consecutive present days walking back from today.
   // An unmarked today doesn't break the streak (the coach just hasn't
   // taken attendance yet) — it starts counting from yesterday instead;
@@ -5009,7 +4994,9 @@ class Component extends DCLogic {
     const soloLifts={...this.state.soloLifts,[rosterId]:mine};
     this.setState({soloLifts});
     if(!this.fbReady)return;
-    this.db.collection('trainingLog').doc(rosterId).set({soloLifts:mine},{merge:true})
+    // mergeFields replaces the whole map. {merge:true} would keep a lift
+    // that was just un-ticked, and it would come back as done.
+    this.db.collection('trainingLog').doc(rosterId).set({soloLifts:mine},{mergeFields:['soloLifts']})
       .catch(()=>this.toastMsg('Couldn’t save that — check your connection'));
   }
   // Average present-rate across the last 7 days that actually have a
@@ -5074,14 +5061,19 @@ class Component extends DCLogic {
     });
     return entries;
   }
-  // Every dated swim this season: official results under their meet, plus
-  // the athlete's own entries.
-  seasonSwims(s){
-    const from=new Date(this.SEASON_FIRST_MONDAY+'T00:00:00'),official=this.getMeetResultEntries(s.id);
+  // Every swim there is: official results under their meet, plus the
+  // athlete's own entries. date is null when the athlete left it out.
+  allSwims(s){
+    const official=this.getMeetResultEntries(s.id);
     return Object.values({...ScotSwimCore.dropLoggedTwice(this.state.myEvents[s.id]||{},official),...official}).map(e=>{
       const ev=this.evMap[e.eventId],date=this.parseEntryDate(e.date),v=this.swimValue(e.time,ev&&ev.dive);
-      return ev&&v&&date&&date>=from?{...e,v,date,dive:ev.dive,evName:ev.n}:null;
+      return ev&&v?{...e,v,date:date||null,dive:ev.dive,evName:ev.n}:null;
     }).filter(Boolean);
+  }
+  // The dated ones from this season.
+  seasonSwims(s,all=this.allSwims(s)){
+    const from=new Date(this.SEASON_FIRST_MONDAY+'T00:00:00');
+    return all.filter(x=>x.date&&x.date>=from);
   }
   // Which of those are PRs: they match or beat the athlete's personal best
   // on SwimCloud, loaded with the season file. An event without one to
@@ -5100,6 +5092,12 @@ class Component extends DCLogic {
     });
     return prs;
   }
+  swimMeetName(id){
+    if(!id)return 'Added by hand';
+    const m=(this.state.meetsSchedule||this.sched||[]).find(x=>x.id===id);
+    return (m&&m.n)||String((this._meetResultsStore[id]||{}).meetLabel||'Meet').split(' · ')[0];
+  }
+  relayLabel(x){return x.relay?(x.relayName||x.evName+' Relay')+' '+x.relay:'';}
   startMeetResultsSync(){
     if(!this.fbReady)return;
     if(this._meetResultsUnsub)this._meetResultsUnsub();
@@ -6416,10 +6414,12 @@ class Component extends DCLogic {
     const snap=this.state.attEditSnap;
     if(!snap)return;
     const{dateKey,marks,wasDone,doneKey,seg}=snap;
-    const attendance={...this.state.attendance,[dateKey]:marks};
+    const dayRec={...(this.state.attendance[dateKey]||{})},touched=snap.touched||[];
+    touched.forEach(id=>{if(id in marks)dayRec[id]=marks[id];else delete dayRec[id];});
+    const attendance={...this.state.attendance,[dateKey]:dayRec};
     this.setState({attendance,attEditSnap:null});
     this.saveAttendance(attendance);
-    this.syncAttendanceDay(dateKey,marks);
+    this.syncAttendanceDay(dateKey,touched);
     if(wasDone&&doneKey){
       const doneDays={...this.state.doneDays,[doneKey]:true};
       this.setState({doneDays});this.saveDoneDays(doneDays);
@@ -7736,7 +7736,7 @@ class Component extends DCLogic {
       this.setAttDone(attDoneKey,this.coachDisplayName()+' saved '+gLabel+' attendance · '+dLabel);
     }:()=>this.flashAttSaved()):null;
     const onAttUndone=()=>this.unsetAttDone(attDoneKey);
-    const attHasCancel=isCoach&&!!st.attEditSnap;
+    const attHasCancel=isCoach&&!!st.attEditSnap&&st.attEditSnap.dateKey===attDateKey;
     const onAttCancel=()=>this.cancelAttEdit();
     const attSavedFlash=!!this.state.attSavedFlash;
     const attNotSavedFlash=!attSavedFlash;
@@ -8023,22 +8023,17 @@ class Component extends DCLogic {
       swimEv:st.swimEv,swimSort:st.swimSort,
       swimEvSel:e=>this.setState({swimEv:e.target.value}),
       swimSortSel:e=>this.setState({swimSort:e.target.value}),
-      swimEvOpts:user.primary.map(e=>({id:e,n:this.evMap[e].n})),
+      swimEvOpts:(ids=>this.EV.filter(e=>ids.has(e.id)).map(e=>({id:e.id,n:e.n})))(new Set(this.allSwims(user).map(x=>x.eventId))),
+      swimsNote:this.allSwims(user).length?'Official results from team meets, plus the '+(user.diver?'scores':'times')+' you logged yourself.'
+        :'Nothing here yet. Your '+(user.diver?'scores':'times')+' appear after a meet, or when you log one under Progress.',
       swimRows:(()=>{
-        let rows=[];
-        user.primary.forEach(ev=>{
-          const h=user.hist[ev]||[];
-          const best=user.diver?Math.max(...h):Math.min(...h);
-          const meetLog=(user.meetLogByEv&&user.meetLogByEv[ev])||this.HM;
-          h.forEach((t,i)=>{
-            const m=meetLog[i]||meetLog[meetLog.length-1]||['Meet',''];
-            rows.push({evId:ev,ev:this.evMap[ev].n,meet:m[0]+' · '+m[1],season:'2025–26',
-              time:this.fmtEv(ev,t),raw:t,idx:i,isPB:t===best});
-          });
-        });
-        if(st.swimEv!=='ALL')rows=rows.filter(r=>r.evId===st.swimEv);
-        rows.sort(st.swimSort==='time'?(a,b)=>(user.diver?b.raw-a.raw:a.raw-b.raw):(a,b)=>b.idx-a.idx);
-        return rows;
+        const all=this.allSwims(user),prs=this.seasonPRs(user,this.seasonSwims(user,all));
+        const when=x=>x.date?+x.date:0,byDate=(a,b)=>when(b)-when(a);
+        return all.filter(x=>st.swimEv==='ALL'||x.eventId===st.swimEv)
+          .sort(st.swimSort==='time'?(a,b)=>(user.diver?b.v-a.v:a.v-b.v)||byDate(a,b):byDate)
+          .map(x=>({ev:x.evName,isPR:prs.has(x),time:this.fmtEv(x.eventId,x.v),
+            sub:[x.date&&x.date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+              this.swimMeetName(x.meetId),this.relayLabel(x)].filter(Boolean).join(' · ')}));
       })(),
       hasMenu:isApp&&st.menuOpen,
       openMenu:()=>this.setState({menuOpen:true}),
