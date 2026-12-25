@@ -41,6 +41,41 @@
     if(String(s.tag||'').trim().toUpperCase()==='LIFT')return true;
     return /\blift(s|ed|ing)?\b/i.test(String(s.n||''));
   },
+  // What kind of attendance a session gets, or null for a rest day.
+  sessionKind(s){
+    if(!s)return null;
+    if(this.isLiftSession(s))return 'lift';
+    return {POOL:'swim',DIVE:'dive',DRY:'dry'}[s.tag]||null;
+  },
+  // Gives every session on a day a lasting id (aid), so its attendance
+  // stays with it when a coach edits the time or removes the one before.
+  // Sessions saved before ids existed are numbered in order. The first pool
+  // or diving one is always swim-1: that is where attendance was kept when
+  // there was one record a day (see attKey in the app).
+  withSessionIds(sessions){
+    const list=(sessions||[]).filter(Boolean),used=new Set(list.map(s=>s.aid).filter(Boolean));
+    return list.map(s=>{
+      if(s.aid)return s;
+      const kind=this.sessionKind(s)||'rest',base=kind==='dive'?'swim':kind;
+      let n=1;while(used.has(base+'-'+n))n++;
+      used.add(base+'-'+n);
+      return {...s,aid:base+'-'+n};
+    });
+  },
+  // The sessions of one day that attendance is taken at. solo is a lift the
+  // athletes do in their own time and tick off themselves. When pool and
+  // diving run on the same day, diving is for the divers only, and a diver
+  // left unmarked at the pool hasn't missed anything.
+  attSessions(sessions){
+    const list=this.withSessionIds(sessions).map(s=>({id:s.aid,kind:this.sessionKind(s),name:s.n||'',when:s.t||'',
+      start:this.sessionStart(s.t)})).filter(s=>s.kind);
+    const both=list.some(s=>s.kind==='swim')&&list.some(s=>s.kind==='dive');
+    return list.map(s=>({...s,
+solo:s.kind==='lift'&&(/\bon (your|their) own\b/i.test(s.name)||/any\s*time/i.test(s.when)),
+      time:s.start===null?(/any\s*time/i.test(s.when)?'Anytime':s.when.trim()):this.clockLabel(s.start),
+      diversOnly:both&&s.kind==='dive',diversOptional:both&&s.kind==='swim'}));
+  },
+  clockLabel(m){return (Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m<720?' AM':' PM');},
   // What a coach changed when they tapped Done on a meet lineup, so the
   // notification can say it ("added 2 pics", "updated the note") instead
   // of a generic "updated the lineup". A lineup is {pics:[img], pdf:
